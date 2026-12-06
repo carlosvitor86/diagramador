@@ -2415,7 +2415,7 @@
     },
     "title": "AREI Validation",
     "disabledOutsideBelgium": "No validation rules for this country.",
-    "belgianRulesOnly": "Checks are available for Belgium (AREI) and, in basic form, for Germany.",
+    "belgianRulesOnly": "Checks are available for Belgium (AREI), Brazil (NBR 5410), and in basic form for Germany (DIN VDE).",
     "errors": "Errors",
     "warnings": "Warnings",
     "info": "Info",
@@ -2751,6 +2751,58 @@
           "message": "Charging point shares its circuit",
           "details": "Each charging point needs its own circuit (DIN VDE 0100-722).",
           "remediation": "Move the other loads to another circuit."
+        }
+      },
+      "br.nbr5410.basic": {
+        "lighting-min-section": {
+          "message": "Lighting circuit below 1.5 mm²",
+          "details": "Under ABNT NBR 5410 (6.2.6.1.1), copper lighting circuits must have a minimum cross-section of 1.5 mm².",
+          "remediation": "Increase the conductor section of this lighting circuit to at least 1.5 mm²."
+        },
+        "power-min-section": {
+          "message": "Power/socket circuit below 2.5 mm²",
+          "details": "Under ABNT NBR 5410 (6.2.6.1.1), copper power and socket circuits must have a minimum cross-section of 2.5 mm².",
+          "remediation": "Increase the conductor section of this circuit to at least 2.5 mm²."
+        },
+        "breaker-vs-section": {
+          "message": "Breaker rating exceeds typical cable ampacity",
+          "details": "The upstream overcurrent breaker rating exceeds the typical reference capacity for this copper conductor section (NBR 5410, 5.3.4 / 6.2.5).",
+          "remediation": "Lower the breaker rating or increase the cable cross-section (e.g. 1.5 mm² ≤ 16 A; 2.5 mm² ≤ 20 A; 4 mm² ≤ 32 A; 6 mm² ≤ 40 A)."
+        },
+        "socket-rcd": {
+          "message": "Socket circuit without 30 mA RCD protection",
+          "details": "ABNT NBR 5410 (5.1.3.2.2) requires high-sensitivity residual-current protection (≤ 30 mA) for socket outlets in wet/outdoor areas and applicable domestic circuits.",
+          "remediation": "Place a 30 mA (or lower) RCD or RCBO upstream of this circuit."
+        },
+        "separate-lighting-sockets": {
+          "message": "Lighting and sockets combined on the same circuit",
+          "details": "For domestic installations, ABNT NBR 5410 (9.5.3.2) recommends keeping lighting circuits separate from socket-outlet circuits.",
+          "remediation": "Move lighting points and sockets onto separate circuits."
+        },
+        "circuit-pe": {
+          "message": "Circuit without protective earth conductor (PE)",
+          "details": "Every final circuit must include a protective earth conductor (PE) under ABNT NBR 5410 (5.1.2.2.3.6).",
+          "remediation": "Enable the protective earth conductor (PE) in this circuit’s cable properties."
+        },
+        "board-earthing": {
+          "message": "Distribution board without earthing point",
+          "details": "No earthing point is connected to the main distribution board in the diagram (ABNT NBR 5410, 6.4.1).",
+          "remediation": "Add an earthing symbol connected to the main board protective bus."
+        },
+        "surge-protection": {
+          "message": "No surge protection device (SPD) found",
+          "details": "No surge protection device (SPD) was found in the main board or supply (ABNT NBR 5410, 5.4.2.1).",
+          "remediation": "Add an SPD suitable for the installation’s earthing system to the main board."
+        },
+        "ev-dedicated-circuit": {
+          "message": "EV charging point does not have a dedicated circuit",
+          "details": "Each EV charging point should be supplied by a dedicated circuit (NBR 5410, 9.5.3.1 / NBR 17019).",
+          "remediation": "Move the EV charging point to its own dedicated circuit."
+        },
+        "ev-residual-protection": {
+          "message": "EV charger without suitable 30 mA DC-safe RCD protection",
+          "details": "EV charging points require an RCD ≤ 30 mA of type B, or type A with integrated DC fault protection (NBR 5410 / NBR 17019).",
+          "remediation": "Use a type B 30 mA RCD or type A with integrated 6 mA DC protection in the charger."
         }
       }
     },
@@ -3170,6 +3222,10 @@
       "VDE": {
         "code": "DIN VDE",
         "title": "German electrical standards"
+      },
+      "NBR5410": {
+        "code": "NBR 5410",
+        "title": "ABNT NBR 5410"
       }
     },
     "basicChecksOnly": "Basic checks only: protection, minimum cable size and EV charging. Not a DIN VDE verification.",
@@ -3178,7 +3234,9 @@
     "labels": {
       "unnamedCircuit": "[unnamed circuit]",
       "unnamedProtection": "[unnamed protection]"
-    }
+    },
+    "titleBrazil": "NBR 5410 Validation",
+    "basicChecksOnlyBrazil": "Practical ABNT NBR 5410 checks: minimum cable sections, breaker/cable coordination, 30 mA RCD, SPD, earthing, and EV charging. Not a formal certification."
   },
   "placement": {
     "properties": "Placement Properties",

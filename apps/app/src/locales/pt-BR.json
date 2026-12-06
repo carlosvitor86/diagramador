@@ -2415,7 +2415,7 @@
     },
     "title": "Validação AREI",
     "disabledOutsideBelgium": "Nenhuma regra de validação para este país.",
-    "belgianRulesOnly": "As verificações estão disponíveis para a Bélgica (AREI) e, em forma básica, para a Alemanha.",
+    "belgianRulesOnly": "As verificações estão disponíveis para a Bélgica (AREI), Brasil (NBR 5410) e, em forma básica, para a Alemanha (DIN VDE).",
     "errors": "Erros",
     "warnings": "Avisos",
     "info": "Info",
@@ -2751,6 +2751,58 @@
           "message": "Ponto de carregamento compartilha o circuito",
           "details": "Cada ponto de carregamento precisa de seu próprio circuito (DIN VDE 0100-722).",
           "remediation": "Mova as outras cargas para outro circuito."
+        }
+      },
+      "br.nbr5410.basic": {
+        "lighting-min-section": {
+          "message": "Circuito de iluminação abaixo de 1,5 mm²",
+          "details": "Pela ABNT NBR 5410 (6.2.6.1.1), circuitos de iluminação em cobre devem ter seção mínima de 1,5 mm².",
+          "remediation": "Altere a bitola dos condutores deste circuito de iluminação para pelo menos 1,5 mm²."
+        },
+        "power-min-section": {
+          "message": "Circuito de força/tomadas abaixo de 2,5 mm²",
+          "details": "Pela ABNT NBR 5410 (6.2.6.1.1), circuitos de força (tomadas e equipamentos) em cobre devem ter seção mínima de 2,5 mm².",
+          "remediation": "Altere a bitola dos condutores deste circuito para pelo menos 2,5 mm²."
+        },
+        "breaker-vs-section": {
+          "message": "Disjuntor incompatível com a bitola do cabo",
+          "details": "A corrente nominal do disjuntor a montante excede a capacidade de referência típica do condutor de cobre (NBR 5410, 5.3.4 / 6.2.5).",
+          "remediation": "Reduza a corrente nominal do disjuntor ou aumente a seção do cabo (ex.: 1,5 mm² ≤ 16 A; 2,5 mm² ≤ 20 A; 4 mm² ≤ 32 A; 6 mm² ≤ 40 A)."
+        },
+        "socket-rcd": {
+          "message": "Circuito de tomadas sem proteção DR de 30 mA",
+          "details": "A ABNT NBR 5410 (5.1.3.2.2) exige proteção diferencial residual de alta sensibilidade (≤ 30 mA) para tomadas em áreas molhadas/externas e circuitos residenciais aplicáveis.",
+          "remediation": "Instale um interruptor DR ou disjuntor diferencial (DR conjugado) de 30 mA ou menos a montante deste circuito."
+        },
+        "separate-lighting-sockets": {
+          "message": "Iluminação e tomadas no mesmo circuito",
+          "details": "Em instalações residenciais, a ABNT NBR 5410 (9.5.3.2) recomenda separar os circuitos de iluminação dos circuitos de tomadas de uso geral.",
+          "remediation": "Separe os pontos de iluminação e as tomadas em circuitos distintos."
+        },
+        "circuit-pe": {
+          "message": "Circuito sem condutor de proteção (terra / PE)",
+          "details": "Todo circuito terminal deve dispor de condutor de proteção (PE) conforme a ABNT NBR 5410 (5.1.2.2.3.6).",
+          "remediation": "Habilite o condutor de proteção (PE) nas propriedades do cabo deste circuito."
+        },
+        "board-earthing": {
+          "message": "Quadro sem ponto de aterramento",
+          "details": "O quadro principal não possui um símbolo de aterramento conectado no diagrama (ABNT NBR 5410, 6.4.1).",
+          "remediation": "Adicione um ponto de aterramento conectado ao barramento de proteção do quadro principal."
+        },
+        "surge-protection": {
+          "message": "Instalação sem dispositivo de proteção contra surtos (DPS)",
+          "details": "Não foi encontrado DPS no quadro principal ou na entrada (ABNT NBR 5410, 5.4.2.1).",
+          "remediation": "Inclua um DPS adequado ao esquema de aterramento da instalação no quadro principal."
+        },
+        "ev-dedicated-circuit": {
+          "message": "Recarga de veículo elétrico sem circuito exclusivo",
+          "details": "Cada ponto de recarga de veículo elétrico deve ser alimentado por um circuito dedicado (NBR 5410, 9.5.3.1 / NBR 17019).",
+          "remediation": "Deixe o carregador de VE em um circuito exclusivo, sem outras cargas conectadas."
+        },
+        "ev-residual-protection": {
+          "message": "Carregador de VE sem proteção DR ≤ 30 mA adequada para CC",
+          "details": "Pontos de recarga de veículo elétrico exigem DR de até 30 mA tipo B ou tipo A com proteção integrada contra fuga CC (NBR 5410 / NBR 17019).",
+          "remediation": "Utilize DR ≤ 30 mA tipo B ou tipo A com detecção CC de 6 mA integrada no carregador."
         }
       }
     },
@@ -3170,6 +3222,10 @@
       "VDE": {
         "code": "DIN VDE",
         "title": "Normas elétricas alemãs"
+      },
+      "NBR5410": {
+        "code": "NBR 5410",
+        "title": "ABNT NBR 5410"
       }
     },
     "basicChecksOnly": "Apenas verificações básicas: proteção, seção mínima de cabo e recarga de VE. Não é uma verificação DIN VDE.",
@@ -3178,7 +3234,9 @@
     "labels": {
       "unnamedCircuit": "[circuito sem nome]",
       "unnamedProtection": "[proteção sem nome]"
-    }
+    },
+    "titleBrazil": "Validação NBR 5410",
+    "basicChecksOnlyBrazil": "Verificações práticas da ABNT NBR 5410: seções mínimas, coordenação disjuntor/cabo, DR 30 mA, DPS, aterramento e recarga de VE. Não substitui projeto nem laudo técnico."
   },
   "placement": {
     "properties": "Propriedades de posicionamento",

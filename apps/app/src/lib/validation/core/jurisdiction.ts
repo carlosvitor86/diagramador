@@ -7,5 +7,5 @@ export function getValidationJurisdiction(country: string | null | undefined): s
 
 /** Countries with at least a basic rule pack (see `../rules`). */
 export function hasValidationRules(country: string | null | undefined): boolean {
-  return ['BE', 'DE'].includes(getValidationJurisdiction(country))
+  return ['BE', 'DE', 'BR'].includes(getValidationJurisdiction(country))
 }

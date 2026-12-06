@@ -219,7 +219,7 @@ function ValidationIssuesDialog({
   const openJunctionAsset = useOpenJunctionAsset()
   const eendraadWireSegments = useEendraadWireSegments()
   const storedWireSegments = currentProject ? queryOneWireSegments(currentProject) : []
-  const { title: validationTitle, unavailable: validationDisabledOutsideBelgium, basicOnly } = useValidationScope()
+  const { title: validationTitle, unavailable: validationDisabledOutsideBelgium, basicOnly, basicNotice } = useValidationScope()
   const displayKind = validationDisabledOutsideBelgium
     ? 'warning'
     : getValidationDisplayKind({
@@ -247,14 +247,20 @@ function ValidationIssuesDialog({
     if (
       ruleId === 'be.areibook1.2025.minimum-cross-section' ||
       ruleId === 'be.areibook1.2025.breaker-vs-cross-section' ||
-      ruleId === 'be.areibook1.2025.cable-cross-section'
+      ruleId === 'be.areibook1.2025.cable-cross-section' ||
+      ruleId === 'br.nbr5410.basic.lighting-min-section' ||
+      ruleId === 'br.nbr5410.basic.power-min-section' ||
+      ruleId === 'br.nbr5410.basic.breaker-vs-section' ||
+      ruleId === 'br.nbr5410.basic.circuit-pe'
     )
       return 'cable-protection'
     if (
       ruleId === 'be.areibook1.2025.main-rcd' ||
       ruleId === 'be.areibook1.2025.rcd-required-by-circuit-type' ||
       ruleId === 'be.areibook1.2025.rcd-grouping' ||
-      ruleId === 'be.areibook1.2025.rcd-selectivity'
+      ruleId === 'be.areibook1.2025.rcd-selectivity' ||
+      ruleId === 'br.nbr5410.basic.socket-rcd' ||
+      ruleId === 'br.nbr5410.basic.ev-residual-protection'
     )
       return 'rcd'
     if (
@@ -1115,7 +1121,7 @@ function ValidationIssuesDialog({
 
       {/* Content */}
       <div data-app-scroll="true" className="flex-1 overflow-y-auto px-2 py-1.5 sm:px-4 sm:py-3">
-        {basicOnly && <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">{t('validation.basicChecksOnly')}</p>}
+        {basicOnly && basicNotice && <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">{basicNotice}</p>}
         {validationDisabledOutsideBelgium ? (
           <div className="flex flex-col items-center justify-center py-10 text-center">
             <AlertTriangle className="mb-3 h-14 w-14 text-yellow-500" />
