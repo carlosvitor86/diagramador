@@ -30,8 +30,10 @@ import {
   resolveProjectDefaultCableKind,
 } from '@/lib/wires/circuitWireDefaults'
 import {
-  applyNominalVoltageSystem,
+  defaultNominalVoltageForCountry,
+  findVoltagePreset,
   hidesLineToNeutralField,
+  isBrazilCountry,
   normalizeNominalVoltageSystem,
 } from '@/constants/nominalVoltage'
 import { InspectionAgencyPicker } from '../InspectionAgencyPicker'
@@ -428,13 +430,26 @@ export function ProjectProperties({
                   <select
                     value={installation.address.country}
                     disabled={readOnly}
-                    onChange={(e) => updateInstallation({ address: { country: e.target.value } })}
+                    onChange={(e) => {
+                      const nextCountry = e.target.value
+                      const crossedBrazil =
+                        isBrazilCountry(nextCountry) !== isBrazilCountry(installation.address.country)
+                      const nextVoltage =
+                        crossedBrazil && !findVoltagePreset(nextCountry, installation.nominalVoltage)
+                          ? defaultNominalVoltageForCountry(nextCountry)
+                          : undefined
+                      updateInstallation({
+                        address: { country: nextCountry },
+                        ...(nextVoltage ? { nominalVoltage: nextVoltage } : {}),
+                      })
+                    }}
                     className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                   >
                     <option value="BE">{t('installation.countryBelgium', 'Belgium')}</option>
                     <option value="FR">{t('installation.countryFrance', 'France')}</option>
                     <option value="NL">{t('installation.countryNetherlands', 'Netherlands')}</option>
                     <option value="DE">{t('installation.countryGermany', 'Germany')}</option>
+                    <option value="BR">{t('installation.countryBrazil', 'Brazil')}</option>
                   </select>
                 </div>
               </div>
@@ -611,22 +626,22 @@ export function ProjectProperties({
                 <div>
                   <NominalVoltageSystemPicker
                     value={installation.nominalVoltage.system}
+                    nominalVoltage={installation.nominalVoltage}
+                    country={installation.address.country}
                     readOnly={readOnly}
-                    onChange={(system) =>
+                    onSelectVoltage={(next) =>
                       updateInstallation({
-                        nominalVoltage: applyNominalVoltageSystem(
-                          installation.nominalVoltage,
-                          system
-                        ),
+                        nominalVoltage: next,
                       })
                     }
                   />
                 </div>
                 <div
-                  className={`grid gap-3 ${hidesLineToNeutralField(normalizeNominalVoltageSystem(installation.nominalVoltage.system)) ? 'grid-cols-1' : 'grid-cols-2'}`}
+                  className={`grid gap-3 ${hidesLineToNeutralField(normalizeNominalVoltageSystem(installation.nominalVoltage.system), installation.nominalVoltage) ? 'grid-cols-1' : 'grid-cols-2'}`}
                 >
                   {!hidesLineToNeutralField(
-                    normalizeNominalVoltageSystem(installation.nominalVoltage.system)
+                    normalizeNominalVoltageSystem(installation.nominalVoltage.system),
+                    installation.nominalVoltage
                   ) && (
                     <div>
                       <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">

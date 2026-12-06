@@ -41,6 +41,7 @@
 
 import type { Installation, Panel, ProjectPartyContact } from '@/types/schema'
 import { getConnectionSummaryLabel } from '@/lib/electrical/supplyConnection'
+import { getValidationJurisdiction } from '@/lib/validation/core/jurisdiction'
 
 /** Column widths (px). Change these to resize columns; total frame width is derived automatically. */
 export const INFO_BLOCK_BOX_WIDTHS = {
@@ -244,5 +245,6 @@ export function formatInstallerAddress(
 
 export function getVoltageLabel(installation: Installation, panels: Panel[] = []): string {
   const label = getConnectionSummaryLabel(installation, panels)
-  return `${label} 50 Hz`
+  const frequency = getValidationJurisdiction(installation.address.country) === 'BR' ? '60 Hz' : '50 Hz'
+  return `${label} ${frequency}`
 }

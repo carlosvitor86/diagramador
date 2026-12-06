@@ -79,6 +79,9 @@ function formatNetVoltagePart(installation: Installation): string {
   if (system === '3N~' || system === '1N~') {
     return `${system} ${uLl}/${uLn} V`
   }
+  if (system === '2~' && uLn > 0 && uLl > 0 && uLn !== uLl) {
+    return `${system} ${uLl}/${uLn} V`
+  }
   if (system === '3~' || system === '2~') {
     return `${system} ${uLl} V`
   }

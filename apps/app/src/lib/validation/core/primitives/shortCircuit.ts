@@ -136,7 +136,9 @@ function faultLoopVoltageV(
   protection: ProtectionDevice
 ): number {
   const system = normalizeNominalVoltageSystem(nominalVoltage?.system ?? '2~')
-  const { uLineToNeutral, uLineToLine } = defaultVoltagesForSystem(system)
+  const defaults = defaultVoltagesForSystem(system)
+  const uLineToNeutral = nominalVoltage?.uLineToNeutral || defaults.uLineToNeutral
+  const uLineToLine = nominalVoltage?.uLineToLine || defaults.uLineToLine
   const hasNeutralSystem = system === '1N~' || system === '3N~'
   if (!hasNeutralSystem) return uLineToLine
   return protection.polesConfig === '3P' ? uLineToLine : uLineToNeutral

@@ -1001,7 +1001,8 @@
     "demoOpeningTitle": "Abrindo projeto de demonstração",
     "notFound": "Nenhum projeto carregado",
     "renameHint": "Clique duas vezes para renomear",
-    "template": "Modelo"
+    "template": "Modelo",
+    "yearOfConstructionPlaceholder": "ex.: 1995"
   },
   "infoBlock": {
     "drawingSettings": "Desenho do projeto",
@@ -1056,7 +1057,14 @@
     "countryGermany": "Alemanha",
     "notFound": "Instalação não encontrada",
     "openInGoogleMaps": "Abrir no Google Maps",
-    "streetPlaceholder": "Rua e número"
+    "streetPlaceholder": "Rua e número",
+    "countryBrazil": "Brasil",
+    "voltage_br_1n127": "127V (F+N)",
+    "voltage_br_2x127_220": "127/220V (2F+N)",
+    "voltage_br_3n127_220": "127/220V (3F+N)",
+    "voltage_br_1n220": "220V (F+N)",
+    "voltage_br_2x220_380": "220/380V (2F+N)",
+    "voltage_br_3n220_380": "220/380V (3F+N)"
   },
   "panels": {
     "title": "Quadros de distribuição",

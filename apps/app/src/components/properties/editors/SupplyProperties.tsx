@@ -12,13 +12,11 @@ import { useTranslation } from 'react-i18next'
 import CustomDropdown from '@/components/common/CustomDropdown'
 
 import { useProjectStore, type ProjectState } from '@/stores/projectStore'
-import type { Panel } from '@/types/schema'
+import type { Installation, Panel } from '@/types/schema'
 
 import {
-  applyNominalVoltageSystem,
   hidesLineToNeutralField,
   normalizeNominalVoltageSystem,
-  type SupplyVoltageSystem,
 } from '@/constants/nominalVoltage'
 import {
   findSupplyingMainPanel,
@@ -155,11 +153,19 @@ export function SupplyProperties({
     boardVoltageEditable && panel && getRootFeedNominalVoltage(installation, panels, panel)
       ? getRootFeedTransformerOutputRating(installation, panels, panel)
       : undefined
-  const setNominalVoltageSystem = (system: SupplyVoltageSystem) =>
+  const setNominalVoltage = (next: Installation['nominalVoltage']) =>
     boardVoltageEditable && panel
-      ? editProperties({ actions: [{ kind: 'rootFeedNominalVoltage', panelId: panel.id, system }] })
+      ? editProperties({
+          actions: [
+            {
+              kind: 'rootFeedNominalVoltage',
+              panelId: panel.id,
+              system: next.system as Exclude<Installation['nominalVoltage']['system'], '1~' | 'DC'>,
+            },
+          ],
+        })
       : updateInstallation({
-          nominalVoltage: applyNominalVoltageSystem(installation.nominalVoltage, system),
+          nominalVoltage: next,
         })
 
   return (
@@ -325,8 +331,10 @@ export function SupplyProperties({
         <div className="space-y-3">
           <NominalVoltageSystemPicker
             value={nominalSystem}
+            nominalVoltage={nominalVoltage}
+            country={installation.address.country}
             readOnly={readOnly || (installationSupportsFeedVoltages(installation) && !boardVoltageEditable)}
-            onChange={setNominalVoltageSystem}
+            onSelectVoltage={setNominalVoltage}
           />
           {inheritedFrom && (
             <button
@@ -351,9 +359,9 @@ export function SupplyProperties({
             />
           )}
           <div
-            className={`grid gap-3 ${hidesLineToNeutralField(nominalSystem) ? 'grid-cols-1' : 'grid-cols-2'}`}
+            className={`grid gap-3 ${hidesLineToNeutralField(nominalSystem, nominalVoltage) ? 'grid-cols-1' : 'grid-cols-2'}`}
           >
-            {!hidesLineToNeutralField(nominalSystem) && (
+            {!hidesLineToNeutralField(nominalSystem, nominalVoltage) && (
               <div>
                 <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
                   {t('installation.lineToNeutral', 'Line-to-Neutral (V)')}

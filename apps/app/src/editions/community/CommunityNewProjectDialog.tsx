@@ -3,10 +3,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Installation } from '@/types/schema'
 import { createDefaultSupplyCable } from '@/lib/electrical/supplyCable'
-import {
-  DEFAULT_SUPPLY_VOLTAGE_SYSTEM,
-  applyNominalVoltageSystem,
-} from '@/constants/nominalVoltage'
+import type { SupplyVoltageSystem } from '@/constants/nominalVoltage'
+import type { SelectableInstallationCountry } from '@/lib/properties/addressCountry'
 import { NominalVoltageSystemPicker } from '@/components/properties/NominalVoltageSystemPicker'
 import { ConnectionCurrentField } from '@/components/properties/ConnectionCurrentField'
 import { DEFAULT_EENDRAAD_INSTALLATION_OPTIONS } from '@/utils/project'
@@ -35,12 +33,13 @@ export default function CommunityNewProjectDialog({
   onClose,
   onCreate,
 }: CommunityNewProjectDialogProps) {
-  const { t } = useTranslation()
-  const [draft, setDraft] = useState(readNewProjectDraft)
+  const { t, i18n } = useTranslation()
+  const defaultCountry: SelectableInstallationCountry = i18n.language === 'pt-BR' ? 'BR' : 'BE'
+  const [draft, setDraft] = useState(() => readNewProjectDraft(defaultCountry))
   const [isSubmitting, setIsSubmitting] = useState(false)
   const nameInputRef = useRef<HTMLInputElement>(null)
   const skipNextDraftWriteRef = useRef(false)
-  const { projectName, yearOfConstruction, meterEanCode, address, voltageSystem, connectionCurrentA } = draft
+  const { projectName, yearOfConstruction, meterEanCode, address, voltageSystem, uLineToNeutral, uLineToLine, connectionCurrentA } = draft
 
   useEffect(() => {
     if (skipNextDraftWriteRef.current) {
@@ -78,10 +77,11 @@ export default function CommunityNewProjectDialog({
       ...countryInstallationDefaults(address.country),
       address,
       connectionCurrentA,
-      nominalVoltage: applyNominalVoltageSystem(
-        { system: DEFAULT_SUPPLY_VOLTAGE_SYSTEM, uLineToNeutral: 230, uLineToLine: 230 },
-        voltageSystem,
-      ),
+      nominalVoltage: {
+        system: voltageSystem,
+        uLineToNeutral,
+        uLineToLine,
+      },
       mainSupply: {
         cable: createDefaultSupplyCable(voltageSystem),
         origin: 'grid',
@@ -93,7 +93,7 @@ export default function CommunityNewProjectDialog({
       if (!await onCreate(name, installation, year, meterEanCode.trim() || undefined)) return
       clearNewProjectDraft()
       skipNextDraftWriteRef.current = true
-      setDraft(createEmptyNewProjectDraft())
+      setDraft(createEmptyNewProjectDraft(defaultCountry))
     } finally {
       setIsSubmitting(false)
     }
@@ -126,7 +126,7 @@ export default function CommunityNewProjectDialog({
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">{t('project.yearOfConstruction', 'Year of construction')}</label>
-                <input type="number" min={1500} max={2100} value={yearOfConstruction} onChange={(event) => setDraft((current) => ({ ...current, yearOfConstruction: event.target.value }))} className={inputClass} placeholder="e.g. 1995" />
+                <input type="number" min={1500} max={2100} value={yearOfConstruction} onChange={(event) => setDraft((current) => ({ ...current, yearOfConstruction: event.target.value }))} className={inputClass} placeholder={t('project.yearOfConstructionPlaceholder', 'e.g. 1995')} />
               </div>
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">{t('project.meterEanCode', 'Meter EAN code')}</label>
@@ -141,16 +141,29 @@ export default function CommunityNewProjectDialog({
                   <input type="text" value={address.postalCode} onChange={(event) => setDraft((current) => ({ ...current, address: { ...current.address, postalCode: event.target.value } }))} className={inputClass} placeholder={t('installation.postalCode')} />
                   <input type="text" value={address.city} onChange={(event) => setDraft((current) => ({ ...current, address: { ...current.address, city: event.target.value } }))} className={inputClass} placeholder={t('installation.city')} />
                 </div>
-                <select value={address.country} onChange={(event) => setDraft((current) => withDraftCountry(current, event.target.value as 'BE' | 'FR' | 'NL' | 'DE'))} className={inputClass}>
+                <select value={address.country} onChange={(event) => setDraft((current) => withDraftCountry(current, event.target.value as SelectableInstallationCountry))} className={inputClass}>
                   <option value="BE">{t('installation.countryBelgium')}</option>
                   <option value="FR">{t('installation.countryFrance', 'France')}</option>
                   <option value="NL">{t('installation.countryNetherlands', 'Netherlands')}</option>
                   <option value="DE">{t('installation.countryGermany', 'Germany')}</option>
+                  <option value="BR">{t('installation.countryBrazil', 'Brazil')}</option>
                 </select>
               </div>
               <div className="mt-4">
                 <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">{t('installation.voltage')} *</label>
-                <NominalVoltageSystemPicker value={voltageSystem} onChange={(next) => setDraft((current) => ({ ...current, voltageSystem: next }))} />
+                <NominalVoltageSystemPicker
+                  value={voltageSystem}
+                  nominalVoltage={{ system: voltageSystem, uLineToNeutral, uLineToLine }}
+                  country={address.country}
+                  onSelectVoltage={(next) =>
+                    setDraft((current) => ({
+                      ...current,
+                      voltageSystem: next.system as SupplyVoltageSystem,
+                      uLineToNeutral: next.uLineToNeutral,
+                      uLineToLine: next.uLineToLine,
+                    }))
+                  }
+                />
               </div>
               <div className="mt-4">
                 <ConnectionCurrentField value={connectionCurrentA} onChange={(connectionCurrentA) => setDraft((current) => ({ ...current, connectionCurrentA }))} />

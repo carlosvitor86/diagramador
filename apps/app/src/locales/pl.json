@@ -1001,7 +1001,8 @@
     "demoOpeningTitle": "Otwieranie projektu demo",
     "notFound": "Nie wczytano projektu",
     "renameHint": "Kliknij dwukrotnie, aby zmienić nazwę",
-    "template": "Szablon"
+    "template": "Szablon",
+    "yearOfConstructionPlaceholder": "np. 1995"
   },
   "infoBlock": {
     "drawingSettings": "Rysunek projektu",
@@ -1056,7 +1057,14 @@
     "countryGermany": "Niemcy",
     "notFound": "Nie znaleziono instalacji",
     "openInGoogleMaps": "Otwórz w Mapach Google",
-    "streetPlaceholder": "Ulica i numer"
+    "streetPlaceholder": "Ulica i numer",
+    "countryBrazil": "Brazylia",
+    "voltage_br_1n127": "127V (L+N)",
+    "voltage_br_2x127_220": "127/220V (2L+N)",
+    "voltage_br_3n127_220": "127/220V (3L+N)",
+    "voltage_br_1n220": "220V (L+N)",
+    "voltage_br_2x220_380": "220/380V (2L+N)",
+    "voltage_br_3n220_380": "220/380V (3L+N)"
   },
   "panels": {
     "title": "Płyta",

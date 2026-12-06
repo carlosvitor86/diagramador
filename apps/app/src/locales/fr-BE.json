@@ -1001,7 +1001,8 @@
     "demoOpeningTitle": "Ouverture du projet de démonstration",
     "notFound": "Aucun projet chargé",
     "renameHint": "Double-cliquez pour renommer",
-    "template": "Modèle"
+    "template": "Modèle",
+    "yearOfConstructionPlaceholder": "ex. 1995"
   },
   "infoBlock": {
     "drawingSettings": "Dessin du projet",
@@ -1056,7 +1057,14 @@
     "countryGermany": "Allemagne",
     "notFound": "Installation introuvable",
     "openInGoogleMaps": "Ouvrir dans Google Maps",
-    "streetPlaceholder": "Rue et numéro"
+    "streetPlaceholder": "Rue et numéro",
+    "countryBrazil": "Brésil",
+    "voltage_br_1n127": "127V (F+N)",
+    "voltage_br_2x127_220": "127/220V (2F+N)",
+    "voltage_br_3n127_220": "127/220V (3F+N)",
+    "voltage_br_1n220": "220V (F+N)",
+    "voltage_br_2x220_380": "220/380V (2F+N)",
+    "voltage_br_3n220_380": "220/380V (3F+N)"
   },
   "panels": {
     "title": "Tableaux",

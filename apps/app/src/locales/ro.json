@@ -1001,7 +1001,8 @@
     "demoOpeningTitle": "Se deschide proiectul demo",
     "notFound": "Niciun proiect încărcat",
     "renameHint": "Faceți dublu clic pentru a redenumi",
-    "template": "Șablon"
+    "template": "Șablon",
+    "yearOfConstructionPlaceholder": "ex. 1995"
   },
   "infoBlock": {
     "drawingSettings": "Desenul proiectului",
@@ -1056,7 +1057,14 @@
     "countryGermany": "Germania",
     "notFound": "Instalația nu a fost găsită",
     "openInGoogleMaps": "Deschide în Google Maps",
-    "streetPlaceholder": "Stradă și număr"
+    "streetPlaceholder": "Stradă și număr",
+    "countryBrazil": "Brazilia",
+    "voltage_br_1n127": "127V (L+N)",
+    "voltage_br_2x127_220": "127/220V (2L+N)",
+    "voltage_br_3n127_220": "127/220V (3L+N)",
+    "voltage_br_1n220": "220V (L+N)",
+    "voltage_br_2x220_380": "220/380V (2L+N)",
+    "voltage_br_3n220_380": "220/380V (3L+N)"
   },
   "panels": {
     "title": "plăci de distribuție",
