@@ -5,6 +5,7 @@ import { resolveProtectionSvgPath } from '@/lib/detailedProtectionSymbols'
 import { getSymbolById } from '@/lib/symbols'
 import { loadProcessedSymbol } from '@/lib/symbolImage'
 import { useSettingsStore } from '@/stores/settingsStore'
+import { useCustomSymbolsStore } from '@/stores/customSymbolsStore'
 
 export function CatalogSymbolImage({
   symbolId,
@@ -23,12 +24,13 @@ export function CatalogSymbolImage({
 }) {
   const theme = useSettingsStore((state) => state.theme)
   const detailedProtection = useDetailedProtectionSymbols()
+  const customSymbolsRevision = useCustomSymbolsStore((state) => state.revision)
   const [image, setImage] = useState<HTMLImageElement | null>(null)
   const symbol = getSymbolById(symbolId)
   const isDark = theme?.mode === 'dark'
-  const [source, setSource] = useState({ symbol, isDark })
-  if (source.symbol !== symbol || source.isDark !== isDark) {
-    setSource({ symbol, isDark })
+  const [source, setSource] = useState({ symbol, isDark, customSymbolsRevision })
+  if (source.symbol !== symbol || source.isDark !== isDark || source.customSymbolsRevision !== customSymbolsRevision) {
+    setSource({ symbol, isDark, customSymbolsRevision })
     setImage(null)
   }
 
@@ -45,7 +47,7 @@ export function CatalogSymbolImage({
     return () => {
       cancelled = true
     }
-  }, [isDark, symbol, detailedProtection])
+  }, [isDark, symbol, detailedProtection, customSymbolsRevision])
 
   if (image) {
     return (

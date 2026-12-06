@@ -13,6 +13,7 @@ import {
   useSetSelection,
 } from '@/editions/community/communityHooks'
 import { useSettingsStore } from '@/stores/settingsStore'
+import { useCustomSymbolsStore } from '@/stores/customSymbolsStore'
 import { logger } from '@/lib/logger'
 import {
   getElectricalLookupIndex,
@@ -168,6 +169,7 @@ export const EndpointMetadataCallout = memo(function EndpointMetadataCallout({
   const setHover = useSetHover()
   const clearHover = useClearHover()
   const theme = useSettingsStore((state) => state.theme)
+  const customSymbolsRevision = useCustomSymbolsStore((state) => state.revision)
   const fontFamily = useCanvasFontFamily()
   const isSelected = useEndpointSelected(endpoint)
   const controlLinkNote = useControlLinkNote(endpoint)
@@ -380,6 +382,7 @@ export const EndpointSymbol = memo(function EndpointSymbol({
   const canvasZoom = useEffectiveCanvasZoom(ZOOM_100, 'eendraad')
   const touchPrimary = useTouchPrimaryDevice()
   const theme = useSettingsStore((state) => state.theme)
+  const customSymbolsRevision = useCustomSymbolsStore((state) => state.revision)
   const fontFamily = useCanvasFontFamily()
   const isPreviewSelected = useIsPreviewSelected('endpoint', endpoint.id)
   const [processedImage, setProcessedImage] = useState<HTMLImageElement | null>(null)
@@ -540,7 +543,7 @@ export const EndpointSymbol = memo(function EndpointSymbol({
         logger.error('Failed to load symbol:', baseSvgPath)
         setProcessedImage(null)
       })
-  }, [baseSvgPath, theme.mode])
+  }, [baseSvgPath, theme.mode, customSymbolsRevision])
 
   useEffect(() => {
     if (!isDirectionalConverter) {

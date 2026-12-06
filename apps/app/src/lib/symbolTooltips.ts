@@ -1,4 +1,6 @@
 import { normalizeSupportedLanguage, type SupportedLanguage } from '@/utils/languageRouting'
+import { getCustomSymbolDefinition, getNativeSymbolOverride } from '@/lib/customSymbols/registry'
+import { isCustomSymbolId } from '@/lib/customSymbols/types'
 import { symbolTooltipsDE } from '@/locales/symbolTooltips.de'
 import { symbolTooltipsPL } from '@/locales/symbolTooltips.pl'
 import { symbolTooltipsRo } from '@/locales/symbolTooltips.ro'
@@ -27,6 +29,11 @@ export function getSymbolLibraryTooltip(
   symbolId: string,
   language: string | undefined,
 ): string | undefined {
+  if (isCustomSymbolId(symbolId)) {
+    return getCustomSymbolDefinition(symbolId)?.tooltip
+  }
+  const overrideTooltip = getNativeSymbolOverride(symbolId)?.tooltip
+  if (overrideTooltip) return overrideTooltip
   const catalog = resolveTooltipCatalog(language)
   if (!catalog) return undefined
   return catalog[symbolId as keyof SymbolTooltipCatalog]

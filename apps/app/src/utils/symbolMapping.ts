@@ -6,12 +6,17 @@ import { getLocalizedSymbolName } from '@/lib/symbolNames'
 import type { SymbolMetadata } from '@/lib/symbols'
 import { withModularSocketProps } from '@/lib/socket/modularSocket'
 import type { Endpoint, EndpointType, SymbolKey } from '@/types/schema'
+import { getCustomSymbolDefinition } from '@/lib/customSymbols/registry'
+import { isCustomSymbolId } from '@/lib/customSymbols/types'
 
 /**
  * Map symbol ID to endpoint type
  */
 export function getEndpointTypeFromSymbol(symbol: SymbolMetadata): EndpointType | null {
   const id = symbol.id
+  if (isCustomSymbolId(id)) {
+    return getCustomSymbolDefinition(id)?.endpointType ?? 'fixed_appliance'
+  }
 
   // Sockets (including library double presets)
   if (
@@ -140,6 +145,9 @@ export function getEndpointTypeFromSymbol(symbol: SymbolMetadata): EndpointType 
  */
 export function getSymbolKeyFromSymbol(symbol: SymbolMetadata): SymbolKey | undefined {
   const id = symbol.id
+  if (isCustomSymbolId(id)) {
+    return id
+  }
 
   // Map known symbols - return the actual symbol ID to preserve subtype
   // Sockets
@@ -252,6 +260,9 @@ export function getSymbolKeyFromSymbol(symbol: SymbolMetadata): SymbolKey | unde
  */
 export function isSwitchSymbol(symbol: SymbolMetadata): boolean {
   const id = symbol.id
+  if (isCustomSymbolId(id)) {
+    return getCustomSymbolDefinition(id)?.endpointType === 'switch'
+  }
   return (
     id === 'switch' ||
     id === 'switch_1p_twoway' ||
@@ -297,6 +308,9 @@ export function isSwitchOrRelay(symbol: SymbolMetadata): boolean {
  */
 export function isInBetweenDevice(symbol: SymbolMetadata): boolean {
   const id = symbol.id
+  if (isCustomSymbolId(id)) {
+    return getCustomSymbolDefinition(id)?.endpointType === 'switch'
+  }
   return (
     id === 'switch' ||
     id === 'switch_1p_twoway' ||
@@ -369,6 +383,9 @@ const FIXED_APPLIANCE_SYMBOL_IDS = [
  * placed after a socket).
  */
 export function isFixedApplianceSymbol(symbol: SymbolMetadata): boolean {
+  if (isCustomSymbolId(symbol.id)) {
+    return (getCustomSymbolDefinition(symbol.id)?.endpointType ?? 'fixed_appliance') === 'fixed_appliance'
+  }
   return FIXED_APPLIANCE_SYMBOL_IDS.includes(
     symbol.id as (typeof FIXED_APPLIANCE_SYMBOL_IDS)[number]
   )
@@ -380,6 +397,9 @@ export function isFixedApplianceSymbol(symbol: SymbolMetadata): boolean {
  */
 export function isActualEndpointSymbol(symbol: SymbolMetadata): boolean {
   const id = symbol.id
+  if (isCustomSymbolId(id)) {
+    return getCustomSymbolDefinition(id)?.endpointType !== 'switch'
+  }
   return (
     id === 'socket' ||
     id === 'socket_gnd' ||

@@ -14,6 +14,7 @@ import { CONVERTER_ARTWORK_PATHS } from '@/lib/converterArtwork'
 import { showLightPointDecentralOverlay, showLightPointSafetyOverlay } from '@/lib/lightPointProps'
 import { loadProcessedSymbol } from '@/lib/symbolImage'
 import { logger } from '@/lib/logger'
+import { useCustomSymbolsStore } from '@/stores/customSymbolsStore'
 import { useArtworkValue } from '../shared/useArtworkValue'
 
 const loggedSitplanSymbolFailures = new Set<string>()
@@ -58,10 +59,11 @@ export function usePlacementArtwork({
   relayProps: Endpoint['relayProps']
   smokeDetectorProps: Endpoint['smokeDetectorProps']
 }) {
+  const customSymbolsRevision = useCustomSymbolsStore((state) => state.revision)
   const hvacEnergyKey = hvacProps?.energySource ?? 'none'
   const hvacTypeKey = hvacProps?.hvacType ?? 'none'
   const [processedImage, setProcessedImage] = useArtworkValue<HTMLImageElement | null>(
-    [baseSvgPath, themeMode, colorOverride],
+    [baseSvgPath, themeMode, colorOverride, customSymbolsRevision],
     null,
     !baseSvgPath
   )
@@ -235,7 +237,7 @@ export function usePlacementArtwork({
         }
         setProcessedImage(null)
       })
-  }, [baseSvgPath, themeMode, colorOverride, setProcessedImage])
+  }, [baseSvgPath, themeMode, colorOverride, customSymbolsRevision, setProcessedImage])
 
   // Directional converters are composed from the shared base, diagonal, and
   // domain artwork so the situation plan uses the same symbol as the other

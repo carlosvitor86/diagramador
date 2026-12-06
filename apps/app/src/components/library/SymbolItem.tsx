@@ -1,7 +1,9 @@
 import { memo, useMemo, useRef, useState, useCallback, useEffect, useId, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { Star } from 'lucide-react'
+import { Pencil, Star } from 'lucide-react'
 import { getSymbolIconPath, type SymbolMetadata } from '@/lib/symbols'
+import { hasNativeSymbolSvgOverride } from '@/lib/customSymbols/registry'
+import { useCustomSymbolsStore } from '@/stores/customSymbolsStore'
 import { toPlaceableSymbol } from '@/lib/library/libraryPresets'
 import { getLibraryEntryKey } from '@/lib/library/searchPresets'
 import { logger } from '@/lib/logger'
@@ -78,6 +80,7 @@ interface SymbolItemProps {
   tooltip?: string
   isFavorite: boolean
   onToggleFavorite: (symbolId: string) => void
+  onEditSymbol?: (symbolId: string) => void
   onDragStart?: (symbol: SymbolMetadata) => void
   compact?: boolean
   /** Tighter list row: smaller name, favourite star only takes space on hover or when set. */
@@ -92,6 +95,7 @@ function SymbolItem({
   tooltip,
   isFavorite,
   onToggleFavorite,
+  onEditSymbol,
   onDragStart,
   compact = false,
   dense = false,
@@ -515,6 +519,22 @@ function SymbolItem({
         </div>
       </div>
 
+      {/* Edit Button */}
+      {onEditSymbol && !compact && !symbol.searchPreset && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation()
+            onEditSymbol(symbol.id)
+          }}
+          className="flex-shrink-0 rounded w-0 overflow-hidden p-0 text-gray-300 opacity-0 transition-colors hover:text-sky-600 focus:w-auto focus:p-0.5 focus:opacity-100 group-hover:w-auto group-hover:p-0.5 group-hover:opacity-100 dark:text-gray-600 dark:hover:text-sky-400"
+          title="Editar símbolo"
+          aria-label="Editar símbolo"
+        >
+          <Pencil className="h-3.5 w-3.5" />
+        </button>
+      )}
+
       {/* Favorite Button */}
       <button
         onClick={handleFavoriteClick}
@@ -697,12 +717,13 @@ const LIBRARY_ICON_CUSTOM: Record<string, () => ReactNode> = {
 
 export function SymbolPreview({ svgPath, symbolId, searchPreset }: SymbolPreviewProps) {
   if (symbolId && searchPreset) return <SearchPresetPreview symbolId={symbolId} presetId={searchPreset} />
-  const customIcon = symbolId ? LIBRARY_ICON_CUSTOM[symbolId] : undefined
+  const hasSvgOverride = Boolean(symbolId && hasNativeSymbolSvgOverride(symbolId))
+  const customIcon = !hasSvgOverride && symbolId ? LIBRARY_ICON_CUSTOM[symbolId] : undefined
   if (customIcon) {
     return <>{customIcon()}</>
   }
 
-  const override = symbolId ? WIDE_SYMBOL_OVERRIDES[symbolId] : undefined
+  const override = !hasSvgOverride && symbolId ? WIDE_SYMBOL_OVERRIDES[symbolId] : undefined
 
   if (override) {
     // Render inline SVG with boosted stroke for library preview only
@@ -741,13 +762,18 @@ export function SymbolPreview({ svgPath, symbolId, searchPreset }: SymbolPreview
 function ThemedSymbolPreviewImg({ svgPath: catalogSvgPath }: { svgPath: string }) {
   const svgPath = useProtectionSymbolSvgPath(catalogSvgPath)
   const isDark = useSettingsStore((state) => state.theme.mode === 'dark')
+  const customSymbolsRevision = useCustomSymbolsStore((state) => state.revision)
   const [src, setSrc] = useState<string | null>(
     () => getCachedThemedSymbolBlobUrl(svgPath, isDark) ?? null,
   )
   const [failed, setFailed] = useState(false)
-  const [previousSource, setPreviousSource] = useState({ svgPath, isDark })
-  if (previousSource.svgPath !== svgPath || previousSource.isDark !== isDark) {
-    setPreviousSource({ svgPath, isDark })
+  const [previousSource, setPreviousSource] = useState({ svgPath, isDark, customSymbolsRevision })
+  if (
+    previousSource.svgPath !== svgPath ||
+    previousSource.isDark !== isDark ||
+    previousSource.customSymbolsRevision !== customSymbolsRevision
+  ) {
+    setPreviousSource({ svgPath, isDark, customSymbolsRevision })
     setFailed(false)
     setSrc(getCachedThemedSymbolBlobUrl(svgPath, isDark) ?? null)
   }
@@ -771,7 +797,7 @@ function ThemedSymbolPreviewImg({ svgPath: catalogSvgPath }: { svgPath: string }
     return () => {
       cancelled = true
     }
-  }, [svgPath, isDark])
+  }, [svgPath, isDark, customSymbolsRevision])
 
   if (failed) {
     return (

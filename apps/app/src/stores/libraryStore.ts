@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { symbols, type SymbolMetadata } from '@/lib/symbols'
+import { getAllCatalogSymbols, type SymbolMetadata } from '@/lib/symbols'
 import { getSearchPreset, parseLibraryEntryKey, withSearchPreset } from '@/lib/library/searchPresets'
 import { searchLibrarySymbols } from '@/lib/library/librarySearch'
 import { canSymbolAppearOnSituationPlan } from '@/lib/plan/situationPlanSymbolEligibility'
@@ -28,7 +28,7 @@ interface LibraryState {
 export const useLibraryStore = create<LibraryState>()(
   persist(
     (set, get) => ({
-      symbols: symbols,
+      symbols: getAllCatalogSymbols(),
       recentSymbols: [],
       favoriteSymbols: [],
       searchQuery: '',

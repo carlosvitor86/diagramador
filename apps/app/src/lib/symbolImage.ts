@@ -1,5 +1,6 @@
 import { logger } from '@/lib/logger'
 import { getSymbolImageSource } from '@/lib/symbolImageSource'
+import { getRegisteredCustomSvgText } from '@/lib/customSymbols/registry'
 /**
  * SVG Symbol Loading with currentColor-based theme
  *
@@ -164,6 +165,11 @@ async function readInlinedSvgText(
   return text
 }
 
+export async function fetchRawCatalogSvgText(svgPath: string): Promise<string> {
+  const readInlined = getSymbolImageSource()?.readSvgText
+  return readInlined ? readInlinedSvgText(readInlined, svgPath) : fetchSvgText(svgPath)
+}
+
 /**
  * Load SVG as text and apply export/canvas theme colors.
  */
@@ -172,6 +178,11 @@ export async function fetchThemedSymbolSvgText(
   isDark: boolean,
   color?: string
 ): Promise<string> {
+  const customSvg = getRegisteredCustomSvgText(svgPath)
+  if (customSvg !== undefined) {
+    return applySymbolThemeToSvgText(customSvg, isDark, color)
+  }
+
   let rawSvgPromise = rawSvgTextCache.get(svgPath)
   if (!rawSvgPromise) {
     const readInlined = getSymbolImageSource()?.readSvgText
@@ -299,6 +310,33 @@ export function loadProcessedSymbol(
 export async function awaitPendingSymbolImages(): Promise<void> {
   while (pendingSymbolImages.size > 0) {
     await Promise.allSettled([...pendingSymbolImages])
+  }
+}
+
+/**
+ * Clear cached themed/raw entries for a single symbol SVG path after editing or resetting.
+ */
+export function invalidateSymbolSvgPath(svgPath: string): void {
+  if (!svgPath) return
+  rawSvgTextCache.delete(svgPath)
+  const prefix = `${SYMBOL_THEME_PROCESSING_VERSION}::${svgPath}::`
+
+  for (const [key, url] of Array.from(blobUrlCache.entries())) {
+    if (!key.startsWith(prefix)) continue
+    try {
+      URL.revokeObjectURL(url)
+    } catch {
+      // Ignore non-blob URLs
+    }
+    blobUrlCache.delete(key)
+    symbolImageSrcRegistry.delete(url)
+    symbolColorBySrc.delete(url)
+  }
+
+  for (const key of Array.from(processedSymbolImages.keys())) {
+    if (key.startsWith(prefix)) {
+      processedSymbolImages.delete(key)
+    }
   }
 }
 

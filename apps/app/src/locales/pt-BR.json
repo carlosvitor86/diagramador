@@ -4547,5 +4547,102 @@
       "reloadButton": "Recarregar aplicativo",
       "communityMessage": "Recarregue o aplicativo para continuar. Os detalhes do erro estão disponíveis no console do navegador."
     }
+  },
+  "symbolEditor": {
+    "openButton": "Editor de símbolos",
+    "title": "Editor de Símbolos",
+    "subtitle": "Crie novos símbolos personalizados ou edite os existentes em formato SVG 48×48.",
+    "newSymbol": "Novo símbolo",
+    "untitled": "Novo símbolo",
+    "preview": "Pré-visualização",
+    "dynamicVariantWarning": "Este símbolo nativo possui variações/overlays dinâmicos. A edição substitui o desenho base/padrão.",
+    "filters": {
+      "all": "Todos",
+      "custom": "Personalizados",
+      "edited": "Editados"
+    },
+    "badges": {
+      "custom": "Custom",
+      "edited": "Editado"
+    },
+    "tools": {
+      "select": "Selecionar / Mover",
+      "line": "Linha",
+      "rect": "Retângulo",
+      "circle": "Círculo",
+      "arc": "Arco",
+      "polyline": "Polilinha",
+      "text": "Texto"
+    },
+    "style": {
+      "strokeWidth": "Espessura do traço",
+      "fill": "Alternar preenchimento",
+      "dashed": "Linha tracejada"
+    },
+    "grid": {
+      "toggle": "Exibir grade",
+      "snap": "Passo da grade",
+      "wireGuide": "Guia de encaixe do fio",
+      "wireGuideShort": "Fio"
+    },
+    "textProps": {
+      "title": "Propriedades do texto",
+      "size": "Tamanho",
+      "bold": "Negrito"
+    },
+    "fields": {
+      "name": "Nome",
+      "namePlaceholder": "ex.: Chuveiro elétrico",
+      "shortName": "Nome curto (lista)",
+      "tooltip": "Descrição / Tooltip",
+      "category": "Categoria",
+      "endpointType": "Comportamento elétrico",
+      "scope": "Disponível em",
+      "tags": "Tags de busca (separadas por vírgula)"
+    },
+    "endpointTypes": {
+      "fixed_appliance": "Equipamento fixo / Carga",
+      "socket": "Tomada",
+      "switch": "Interruptor / Comando em linha",
+      "light_point": "Ponto de iluminação"
+    },
+    "scopes": {
+      "both": "Diagrama unifilar e Planta de situação",
+      "eendraad": "Somente Diagrama unifilar",
+      "situatieplan": "Somente Planta de situação"
+    },
+    "actions": {
+      "importSvg": "Importar .svg",
+      "toggleCode": "Alternar código SVG",
+      "visualMode": "Visual",
+      "codeMode": "Código",
+      "undo": "Desfazer",
+      "redo": "Refazer",
+      "duplicateShape": "Duplicar forma",
+      "deleteShape": "Excluir forma",
+      "bringForward": "Trazer para frente",
+      "sendBackward": "Enviar para trás",
+      "flipH": "Espelhar horizontal",
+      "flipV": "Espelhar vertical",
+      "rotate90": "Rotacionar 90°",
+      "clear": "Limpar",
+      "save": "Salvar símbolo",
+      "duplicateAsNew": "Salvar como novo",
+      "restoreDefault": "Restaurar",
+      "deleteSymbol": "Excluir símbolo",
+      "exportJson": "Exportar JSON",
+      "importJson": "Importar JSON"
+    },
+    "messages": {
+      "nameRequired": "Informe um nome para o símbolo.",
+      "saved": "Símbolo salvo.",
+      "duplicated": "Duplicado como novo símbolo personalizado.",
+      "resetOk": "Restaurado para o padrão original.",
+      "deleted": "Símbolo personalizado excluído.",
+      "svgImported": "SVG importado e normalizado para 48×48.",
+      "svgImportError": "Não foi possível ler o arquivo SVG.",
+      "libraryImported": "Importados {{custom}} personalizados e {{overrides}} editados.",
+      "libraryImportError": "Arquivo JSON de biblioteca inválido."
+    }
   }
 }

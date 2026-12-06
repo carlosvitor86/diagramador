@@ -10,6 +10,13 @@ export type { SwitchSymbolProps } from './switchSymbolProps'
 import type { ElectricalDomain } from '../types/schema'
 import { DEFAULT_ELECTRICAL_DOMAIN as DEFAULT_DOMAIN } from '../types/schema'
 import { DOMOTICA_SHARED_TAGS, libraryPresetEntries } from './libraryPresetEntries'
+import {
+  customDefinitionToMetadata,
+  getCustomSymbolDefinition,
+  getCustomSymbolDefinitions,
+  getNativeSymbolOverride,
+} from '@/lib/customSymbols/registry'
+import { customSymbolSvgPath, isCustomSymbolId } from '@/lib/customSymbols/types'
 
 export interface SymbolMetadata {
   id: string
@@ -1348,9 +1355,41 @@ export function getSymbolIconPath(symbol: Pick<SymbolMetadata, 'svgPath' | 'icon
   return symbol.iconSvgPath ?? symbol.svgPath
 }
 
-export function getSymbolById(id: string) {
+export function getNativeSymbolById(id: string): SymbolMetadata | null {
   const resolvedId = LEGACY_SYMBOL_IDS[id] ?? id
   return symbols.find((s) => s.id === resolvedId) ?? null
+}
+
+export function getAllCatalogSymbols(): SymbolMetadata[] {
+  const nativeWithOverrides = symbols.map((symbol) => {
+    const override = getNativeSymbolOverride(symbol.id)
+    if (!override?.name) return symbol
+    return {
+      ...symbol,
+      name: override.name,
+      nameNL: override.name,
+      nameFR: override.name,
+    }
+  })
+  const custom = getCustomSymbolDefinitions().map(customDefinitionToMetadata)
+  return [...nativeWithOverrides, ...custom]
+}
+
+export function getSymbolById(id: string) {
+  if (isCustomSymbolId(id)) {
+    const custom = getCustomSymbolDefinition(id)
+    return custom ? customDefinitionToMetadata(custom) : null
+  }
+  const native = getNativeSymbolById(id)
+  if (!native) return null
+  const override = getNativeSymbolOverride(native.id)
+  if (!override?.name) return native
+  return {
+    ...native,
+    name: override.name,
+    nameNL: override.name,
+    nameFR: override.name,
+  }
 }
 
 /** True for any HVAC-category appliance symbol (furnace/HVAC source, ventilation, boiler, heating, …). */
@@ -1449,6 +1488,9 @@ export function getSwitchSymbolPaths(
   symbolKey: string,
   switchProps?: SwitchSymbolProps | null
 ): { basePath: string; overlayPath?: string } {
+  if (isCustomSymbolId(symbolKey)) {
+    return { basePath: customSymbolSvgPath(symbolKey) }
+  }
   const sp = switchProps ?? {}
   const poles = sp.poles ?? 1
   const verklikkerlamp = sp.verklikkerlamp ?? false

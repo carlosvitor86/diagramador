@@ -11,8 +11,9 @@ import {
   type ReactNode,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Search, Star, Clock, X } from 'lucide-react'
+import { Search, Star, Clock, X, Shapes } from 'lucide-react'
 import { useLibraryStore } from '@/stores/libraryStore'
+import { useCustomSymbolsStore } from '@/stores/customSymbolsStore'
 import { useViewportWindowStore } from '@/components/viewport/ViewportWindowStore'
 import { symbolCategories } from '@/lib/symbols'
 import SymbolItem from './SymbolItem'
@@ -215,6 +216,11 @@ function LibraryPanel({
       tooltip={getSymbolLibraryTooltip(symbol.id, i18n.language)}
       isFavorite={favoriteSymbols.includes(getLibraryEntryKey(symbol))}
       onToggleFavorite={toggleFavorite}
+      onEditSymbol={
+        symbol.searchPreset || symbol.libraryPreset
+          ? undefined
+          : (id) => useCustomSymbolsStore.getState().openEditor(id)
+      }
       compact={compact}
       dense={!compact}
       listName={compact || symbol.searchPreset ? undefined : getSymbolShortName(symbol.id, language)}
@@ -470,15 +476,27 @@ function LibraryPanel({
   return (
     <div ref={panelRef} className="flex h-full min-h-0 flex-col overflow-hidden bg-white dark:bg-gray-800">
       <div className="border-b border-gray-200 px-3 pb-2 pt-3 dark:border-gray-700">
-        <LibrarySearchField
-          query={searchQuery}
-          onCommit={setSearchQuery}
-          placeholder={t('common.search')}
-          inputClassName="w-full rounded-md border border-gray-300 bg-white py-1.5 pl-8 pr-7 text-sm text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400 dark:focus:ring-gray-400"
-          iconClassName="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
-          clearButtonClassName="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-1 transition-colors hover:bg-gray-100 dark:hover:bg-gray-600"
-          clearIconClassName="h-4 w-4 text-gray-400"
-        />
+        <div className="flex items-center gap-1.5">
+          <LibrarySearchField
+            query={searchQuery}
+            onCommit={setSearchQuery}
+            placeholder={t('common.search')}
+            wrapperClassName="relative flex-1"
+            inputClassName="w-full rounded-md border border-gray-300 bg-white py-1.5 pl-8 pr-7 text-sm text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400 dark:focus:ring-gray-400"
+            iconClassName="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
+            clearButtonClassName="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-1 transition-colors hover:bg-gray-100 dark:hover:bg-gray-600"
+            clearIconClassName="h-4 w-4 text-gray-400"
+          />
+          <button
+            type="button"
+            onClick={() => useCustomSymbolsStore.getState().openEditor(null)}
+            className="flex h-8 shrink-0 items-center justify-center rounded-md border border-gray-300 bg-white px-2 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-100 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
+            title={t('symbolEditor.openButton', 'Symbol editor')}
+            aria-label={t('symbolEditor.openButton', 'Symbol editor')}
+          >
+            <Shapes className="h-4 w-4" />
+          </button>
+        </div>
       </div>
 
       <div className="flex min-h-0 flex-1">

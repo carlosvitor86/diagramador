@@ -4547,5 +4547,102 @@
       "reloadButton": "App neu laden",
       "communityMessage": "Laden Sie die App neu, um fortzufahren. Fehlerdetails finden Sie in der Konsole Ihres Browsers."
     }
+  },
+  "symbolEditor": {
+    "openButton": "Symboleditor",
+    "title": "Symboleditor",
+    "subtitle": "Create custom symbols or edit existing ones in 48×48 SVG format.",
+    "newSymbol": "Neues Symbol",
+    "untitled": "New symbol",
+    "preview": "Live preview",
+    "dynamicVariantWarning": "This native symbol has dynamic variants/overlays. Editing replaces its base/default drawing.",
+    "filters": {
+      "all": "All",
+      "custom": "Custom",
+      "edited": "Edited"
+    },
+    "badges": {
+      "custom": "Custom",
+      "edited": "Edited"
+    },
+    "tools": {
+      "select": "Select / Move",
+      "line": "Line",
+      "rect": "Rectangle",
+      "circle": "Circle",
+      "arc": "Arc",
+      "polyline": "Polyline",
+      "text": "Text"
+    },
+    "style": {
+      "strokeWidth": "Stroke width",
+      "fill": "Toggle fill",
+      "dashed": "Dashed line"
+    },
+    "grid": {
+      "toggle": "Toggle grid",
+      "snap": "Grid snap",
+      "wireGuide": "Wire attachment guide",
+      "wireGuideShort": "Wire"
+    },
+    "textProps": {
+      "title": "Text properties",
+      "size": "Size",
+      "bold": "Bold"
+    },
+    "fields": {
+      "name": "Name",
+      "namePlaceholder": "e.g. Electric shower",
+      "shortName": "Short name (library)",
+      "tooltip": "Description / Tooltip",
+      "category": "Category",
+      "endpointType": "Electrical behavior",
+      "scope": "Available in",
+      "tags": "Search tags (comma-separated)"
+    },
+    "endpointTypes": {
+      "fixed_appliance": "Fixed appliance / Load",
+      "socket": "Power outlet / Socket",
+      "switch": "Switch / In-line control",
+      "light_point": "Lighting point"
+    },
+    "scopes": {
+      "both": "One-wire & Situation plan",
+      "eendraad": "One-wire diagram only",
+      "situatieplan": "Situation plan only"
+    },
+    "actions": {
+      "importSvg": "Import .svg",
+      "toggleCode": "Toggle SVG code",
+      "visualMode": "Visual",
+      "codeMode": "Code",
+      "undo": "Undo",
+      "redo": "Redo",
+      "duplicateShape": "Duplicate shape",
+      "deleteShape": "Delete shape",
+      "bringForward": "Bring forward",
+      "sendBackward": "Send backward",
+      "flipH": "Flip horizontal",
+      "flipV": "Flip vertical",
+      "rotate90": "Rotate 90°",
+      "clear": "Clear",
+      "save": "Save symbol",
+      "duplicateAsNew": "Save as new",
+      "restoreDefault": "Restore",
+      "deleteSymbol": "Delete symbol",
+      "exportJson": "Export JSON",
+      "importJson": "Import JSON"
+    },
+    "messages": {
+      "nameRequired": "Please enter a symbol name.",
+      "saved": "Symbol saved.",
+      "duplicated": "Duplicated as a new custom symbol.",
+      "resetOk": "Restored to default.",
+      "deleted": "Custom symbol deleted.",
+      "svgImported": "SVG imported and normalized to 48×48.",
+      "svgImportError": "Could not read SVG file.",
+      "libraryImported": "Imported {{custom}} custom and {{overrides}} edited symbols.",
+      "libraryImportError": "Invalid library JSON file."
+    }
   }
 }

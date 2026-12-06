@@ -501,6 +501,8 @@ export type SymbolKey =
   // Legacy switch keys (backward compat; resolved to new SVGs at render)
   | 'switch_single'
   | 'switch_double'
+  // User-defined custom symbols
+  | `custom_${string}`
 
 export type RelayControlMode = 'standard' | 'timer' | 'clock' | 'impulse' | 'thermostat' | 'dimmer'
 

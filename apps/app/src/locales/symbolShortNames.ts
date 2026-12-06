@@ -1,4 +1,6 @@
 import type { SupportedLanguage } from '@/utils/languageRouting'
+import { getCustomSymbolDefinition, getNativeSymbolOverride } from '@/lib/customSymbols/registry'
+import { isCustomSymbolId } from '@/lib/customSymbols/types'
 
 /**
  * Library-only short display names for symbols whose full name is too long for a list row.
@@ -113,5 +115,10 @@ export const symbolShortNames: Record<SupportedLanguage, Readonly<Record<string,
 }
 
 export function getSymbolShortName(symbolId: string, language: SupportedLanguage): string | undefined {
+  if (isCustomSymbolId(symbolId)) {
+    return getCustomSymbolDefinition(symbolId)?.shortName
+  }
+  const overrideShort = getNativeSymbolOverride(symbolId)?.shortName
+  if (overrideShort) return overrideShort
   return symbolShortNames[language][symbolId]
 }

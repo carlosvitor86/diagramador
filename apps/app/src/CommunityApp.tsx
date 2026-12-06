@@ -14,6 +14,9 @@ import {
 import { useBaseAppEffects } from '@/hooks/useBaseAppEffects'
 import { useCommunitySymbolFavoritesSync } from '@/editions/community/communitySymbolFavorites'
 import { useCommunityEditorPreferencesSync } from '@/editions/community/communityEditorPreferences'
+import { useCommunityCustomSymbolsSync } from '@/editions/community/communityCustomSymbols'
+
+const SymbolEditorModal = lazy(() => import('@/components/symbolEditor/SymbolEditorModal'))
 
 const OneWireForkDevPage = import.meta.env.DEV
   ? lazy(() => import('./pages/dev/OneWireForkDevPage'))
@@ -23,6 +26,7 @@ export default function CommunityApp() {
   useBaseAppEffects()
   useCommunitySymbolFavoritesSync()
   useCommunityEditorPreferencesSync()
+  useCommunityCustomSymbolsSync()
   const basename = import.meta.env.BASE_URL ?? '/'
 
   return (
@@ -41,6 +45,9 @@ export default function CommunityApp() {
         <Route path="*" element={<UnprefixedLanguageRedirect />} />
       </Routes>
       <Dialog />
+      <Suspense fallback={null}>
+        <SymbolEditorModal />
+      </Suspense>
     </Router>
   )
 }
