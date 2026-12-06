@@ -20,7 +20,7 @@ import {
  * symbol (for example "relay") does not list its variants.
  */
 
-const NAME_LANGUAGES = ['nl-BE', 'en', 'fr-BE', 'de', 'pl', 'ro'] as const
+const NAME_LANGUAGES = ['nl-BE', 'en', 'fr-BE', 'de', 'pl', 'ro', 'pt-BR'] as const
 const phraseCache = new Map<string, readonly string[]>()
 
 /** Aliases plus the localized name in every supported language. */

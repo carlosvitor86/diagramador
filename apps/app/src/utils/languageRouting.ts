@@ -1,8 +1,8 @@
-export const SUPPORTED_LANGUAGES = ['nl-BE', 'en', 'fr-BE', 'de', 'pl', 'ro'] as const
+export const SUPPORTED_LANGUAGES = ['nl-BE', 'en', 'fr-BE', 'de', 'pl', 'ro', 'pt-BR'] as const
 export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number]
 
 export const LANGUAGE_PREFIXES: Record<SupportedLanguage, string> = {
-  'nl-BE': 'nl', en: 'en', 'fr-BE': 'fr', de: 'de', pl: 'pl', ro: 'ro',
+  'nl-BE': 'nl', en: 'en', 'fr-BE': 'fr', de: 'de', pl: 'pl', ro: 'ro', 'pt-BR': 'pt',
 }
 
 export const LANGUAGE_OPTIONS = SUPPORTED_LANGUAGES.map((code) => ({
@@ -21,6 +21,9 @@ const SHORT_LANGUAGE_MAP: Record<string, SupportedLanguage> = {
   'pl-pl': 'pl',
   ro: 'ro',
   'ro-ro': 'ro',
+  pt: 'pt-BR',
+  'pt-br': 'pt-BR',
+  'pt-pt': 'pt-BR',
 }
 
 export function normalizeSupportedLanguage(value: string | null | undefined): SupportedLanguage | null {

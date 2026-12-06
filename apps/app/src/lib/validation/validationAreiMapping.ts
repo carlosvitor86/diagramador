@@ -282,7 +282,7 @@ export function getValidationAreiHash(link: ValidationAreiLink, language: Suppor
 export function getCanonicalValidationAreiUrl(ruleId: string, requestedLanguage: string): string {
   const language = normalizeSupportedLanguage(requestedLanguage) ?? 'en'
   const link = getValidationAreiLink(ruleId)
-  const prefix = language === 'nl-BE' ? 'nl' : language === 'fr-BE' ? 'fr' : language
+  const prefix = language === 'nl-BE' ? 'nl' : language === 'fr-BE' ? 'fr' : language === 'pt-BR' ? 'en' : language
   const hash = getValidationAreiHash(link, language)
   return `https://arei.condui.be/${prefix}${getLocalizedValidationAreiPath(link, language)}${hash ? `#${hash}` : ''}`
 }

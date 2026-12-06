@@ -65,7 +65,10 @@ const toCompanionSubdomain = (hostname: string, site: CompanionSite): string => 
   return normalized
 }
 
-const languagePath = (language: string): string => LANGUAGE_PREFIXES[normalizeSupportedLanguage(language) ?? 'nl-BE']
+const languagePath = (language: string): string => {
+  const normalized = normalizeSupportedLanguage(language) ?? 'nl-BE'
+  return normalized === 'pt-BR' ? 'en' : LANGUAGE_PREFIXES[normalized]
+}
 
 export const resolveCompanionSiteUrl = ({
   site,

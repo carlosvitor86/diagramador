@@ -5,6 +5,7 @@ import { symbolTooltipsRo } from '@/locales/symbolTooltips.ro'
 import { symbolTooltipsEn } from '@/locales/symbolTooltips.en'
 import { symbolTooltipsFrBE } from '@/locales/symbolTooltips.fr-BE'
 import { symbolTooltipsNlBE, type SymbolTooltipId } from '@/locales/symbolTooltips.nl-BE'
+import { symbolTooltipsPtBR } from '@/locales/symbolTooltips.pt-BR'
 
 type SymbolTooltipCatalog = Record<SymbolTooltipId, string>
 
@@ -13,6 +14,7 @@ const symbolTooltipsByLanguage: Record<SupportedLanguage, SymbolTooltipCatalog> 
   'fr-BE': symbolTooltipsFrBE,
   en: symbolTooltipsEn,
   de: symbolTooltipsDE, pl: symbolTooltipsPL, ro: symbolTooltipsRo,
+  'pt-BR': symbolTooltipsPtBR,
 }
 
 function resolveTooltipCatalog(language: string | undefined): SymbolTooltipCatalog | undefined {

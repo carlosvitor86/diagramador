@@ -1,6 +1,6 @@
 import nlBE from '@/locales/nl-BE.json'
 
-export const DOMAIN_LANGUAGES = ['nl-BE', 'en', 'fr-BE', 'de', 'pl', 'ro'] as const
+export const DOMAIN_LANGUAGES = ['nl-BE', 'en', 'fr-BE', 'de', 'pl', 'ro', 'pt-BR'] as const
 export type DomainLanguage = (typeof DOMAIN_LANGUAGES)[number]
 
 export type LocaleCatalog = { symbols: Record<string, unknown> } & Record<string, unknown>
@@ -15,6 +15,7 @@ export function normalizeDomainLanguage(language: string | null | undefined): Do
   if (normalized === 'de' || normalized.startsWith('de-')) return 'de'
   if (normalized === 'pl' || normalized.startsWith('pl-')) return 'pl'
   if (normalized === 'ro' || normalized.startsWith('ro-')) return 'ro'
+  if (normalized === 'pt' || normalized.startsWith('pt-')) return 'pt-BR'
   return 'nl-BE'
 }
 
@@ -28,6 +29,7 @@ const catalogLoaders: Record<Exclude<DomainLanguage, 'nl-BE'>, () => Promise<{ d
   de: () => import('@/locales/de.json'),
   pl: () => import('@/locales/pl.json'),
   ro: () => import('@/locales/ro.json'),
+  'pt-BR': () => import('@/locales/pt-BR.json'),
 }
 
 const loadedCatalogs = new Map<DomainLanguage, LocaleCatalog>([['nl-BE', nlBE]])

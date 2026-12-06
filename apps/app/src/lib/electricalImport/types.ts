@@ -233,7 +233,7 @@ export const electricalImportSchema = z
     project: z
       .object({
         name: z.string().trim().min(1).max(200),
-        locale: z.enum(['nl-BE', 'fr-BE', 'en', 'de', 'pl', 'ro']).optional(),
+        locale: z.enum(['nl-BE', 'fr-BE', 'en', 'de', 'pl', 'ro', 'pt-BR']).optional(),
         installer: z
           .object({
             name: z.string().trim().min(1).max(200),
