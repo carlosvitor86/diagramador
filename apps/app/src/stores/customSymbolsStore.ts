@@ -6,7 +6,9 @@ import {
   syncCustomSymbolsRegistry,
 } from '@/lib/customSymbols/registry'
 import { sanitizeSymbolSvg } from '@/lib/customSymbols/sanitizeSymbolSvg'
+import { SOLAR_ABNT_CUSTOM_SYMBOL_PRESETS } from '@/lib/solar/solarCustomSymbolPresets'
 import type {
+  CustomSymbolAbntRole,
   CustomSymbolDefinition,
   CustomSymbolEndpointType,
   CustomSymbolScope,
@@ -16,6 +18,7 @@ import type {
 } from '@/lib/customSymbols/types'
 import { invalidateSymbolSvgPath } from '@/lib/symbolImage'
 import { getAllCatalogSymbols, getNativeSymbolById } from '@/lib/symbols'
+import type { ElectricalDomain } from '@/types/schema'
 import { useLibraryStore } from '@/stores/libraryStore'
 
 export interface UpsertCustomSymbolInput {
@@ -29,6 +32,10 @@ export interface UpsertCustomSymbolInput {
   tags: string[]
   svg: string
   shapes?: VectorShape[]
+  abntRole?: CustomSymbolAbntRole
+  inputDomain?: ElectricalDomain
+  outputDomain?: ElectricalDomain
+  inBetween?: boolean
 }
 
 export interface SetNativeSymbolOverrideInput {
@@ -53,6 +60,7 @@ interface CustomSymbolsState {
   setNativeSymbolOverride: (symbolId: string, input: SetNativeSymbolOverrideInput) => void
   resetNativeSymbolOverride: (symbolId: string) => void
   replaceAllFromSync: (payload: CustomSymbolsPayload) => void
+  installSolarAbntPresets: () => number
   importLibraryPayload: (
     raw: unknown,
     mode?: 'merge' | 'replace',
@@ -122,6 +130,10 @@ export const useCustomSymbolsStore = create<CustomSymbolsState>()(
           tags: input.tags.map((t) => t.trim()).filter(Boolean),
           svg: sanitized.svg,
           ...(input.shapes ? { shapes: input.shapes } : {}),
+          ...(input.abntRole && input.abntRole !== 'none' ? { abntRole: input.abntRole } : {}),
+          ...(input.inputDomain ? { inputDomain: input.inputDomain } : {}),
+          ...(input.outputDomain ? { outputDomain: input.outputDomain } : {}),
+          ...(input.inBetween !== undefined ? { inBetween: input.inBetween } : {}),
           updatedAt: new Date().toISOString(),
         }
 
@@ -203,6 +215,26 @@ export const useCustomSymbolsStore = create<CustomSymbolsState>()(
           overrides: normalized.overrides,
           revision: state.revision + 1,
         }))
+      },
+
+      installSolarAbntPresets: () => {
+        const current = get().customSymbols
+        const existingIds = new Set(current.map((item) => item.id))
+        const toAdd: CustomSymbolDefinition[] = []
+        for (const preset of SOLAR_ABNT_CUSTOM_SYMBOL_PRESETS) {
+          if (existingIds.has(preset.id)) continue
+          const sanitized = sanitizeSymbolSvg(preset.svg)
+          if (!sanitized.ok) continue
+          toAdd.push({ ...preset, svg: sanitized.svg, updatedAt: new Date().toISOString() })
+        }
+        if (toAdd.length === 0) return 0
+        const nextCustomSymbols = [...current, ...toAdd]
+        applyRegistryAndRefresh(nextCustomSymbols, get().overrides)
+        set((state) => ({
+          customSymbols: nextCustomSymbols,
+          revision: state.revision + 1,
+        }))
+        return toAdd.length
       },
 
       importLibraryPayload: (raw, mode = 'merge') => {

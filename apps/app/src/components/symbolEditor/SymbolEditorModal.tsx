@@ -10,6 +10,7 @@ import {
   RotateCcw,
   Save,
   Search,
+  Sun,
   Trash2,
   Upload,
   X,
@@ -18,11 +19,13 @@ import { parseSvgToShapes } from '@/lib/customSymbols/parseSvgToShapes'
 import { sanitizeSymbolSvg } from '@/lib/customSymbols/sanitizeSymbolSvg'
 import { shapesToSvg } from '@/lib/customSymbols/shapesToSvg'
 import {
+  type CustomSymbolAbntRole,
   type CustomSymbolEndpointType,
   type CustomSymbolScope,
   isCustomSymbolId,
   type VectorShape,
 } from '@/lib/customSymbols/types'
+import type { ElectricalDomain } from '@/types/schema'
 import { fetchRawCatalogSvgText, fetchThemedSymbolSvgText } from '@/lib/symbolImage'
 import { getLocalizedSymbolName } from '@/lib/symbolNames'
 import { getSymbolLibraryTooltip } from '@/lib/symbolTooltips'
@@ -57,6 +60,42 @@ const DYNAMIC_VARIANT_NATIVE_IDS = new Set([
 ])
 
 const EDITABLE_CATEGORIES = Object.keys(symbolCategories).filter((c) => c !== 'protection')
+
+type CustomSymbolDomainOption = 'default' | 'AC' | 'DC' | 'DC_TO_AC'
+
+const ABNT_ROLE_OPTIONS: Array<{ value: CustomSymbolAbntRole; label: string }> = [
+  { value: 'none', label: 'Nenhum (genérico)' },
+  { value: 'pv_string', label: 'String / Módulos FV (NBR 16690)' },
+  { value: 'pv_string_box_dc', label: 'Caixa de Proteção CC / String Box (NBR 16690)' },
+  { value: 'pv_spd_dc', label: 'DPS Solar CC (NBR 16690)' },
+  { value: 'pv_dc_breaker', label: 'Disjuntor Solar CC 2P (NBR 16690)' },
+  { value: 'pv_dc_fuse', label: 'Fusível gPV CC (NBR 16690)' },
+  { value: 'pv_dc_isolator', label: 'Chave Seccionadora CC (NBR 16690)' },
+  { value: 'pv_inverter', label: 'Inversor Solar FV (NBR 16690 / NBR 5410)' },
+  { value: 'pv_ac_protection_box', label: 'Caixa de Proteção CA (NBR 5410)' },
+  { value: 'pv_spd_ac', label: 'DPS CA (NBR 5410)' },
+  { value: 'pv_consumer_load', label: 'Carga do Consumidor' },
+  { value: 'pv_utility_entry', label: 'Padrão de Entrada Equatorial (Tab. 1/2)' },
+]
+
+function domainOptionFromDomains(
+  inputDomain?: ElectricalDomain,
+  outputDomain?: ElectricalDomain,
+): CustomSymbolDomainOption {
+  if (inputDomain === 'DC' && outputDomain === 'AC') return 'DC_TO_AC'
+  if (inputDomain === 'DC' && outputDomain === 'DC') return 'DC'
+  if (inputDomain === 'AC' && outputDomain === 'AC') return 'AC'
+  return 'default'
+}
+
+function domainsFromDomainOption(
+  option: CustomSymbolDomainOption,
+): { inputDomain?: ElectricalDomain; outputDomain?: ElectricalDomain } {
+  if (option === 'DC_TO_AC') return { inputDomain: 'DC', outputDomain: 'AC' }
+  if (option === 'DC') return { inputDomain: 'DC', outputDomain: 'DC' }
+  if (option === 'AC') return { inputDomain: 'AC', outputDomain: 'AC' }
+  return {}
+}
 
 function transformShape(
   shape: VectorShape,
@@ -109,6 +148,7 @@ export default function SymbolEditorModal() {
   const closeEditor = useCustomSymbolsStore((s) => s.closeEditor)
   const upsertCustomSymbol = useCustomSymbolsStore((s) => s.upsertCustomSymbol)
   const deleteCustomSymbol = useCustomSymbolsStore((s) => s.deleteCustomSymbol)
+  const installSolarAbntPresets = useCustomSymbolsStore((s) => s.installSolarAbntPresets)
   const setNativeSymbolOverride = useCustomSymbolsStore((s) => s.setNativeSymbolOverride)
   const resetNativeSymbolOverride = useCustomSymbolsStore((s) => s.resetNativeSymbolOverride)
   const importLibraryPayload = useCustomSymbolsStore((s) => s.importLibraryPayload)
@@ -146,6 +186,9 @@ export default function SymbolEditorModal() {
   const [category, setCategory] = useState('appliances')
   const [endpointType, setEndpointType] = useState<CustomSymbolEndpointType>('fixed_appliance')
   const [scope, setScope] = useState<CustomSymbolScope>('both')
+  const [abntRole, setAbntRole] = useState<CustomSymbolAbntRole>('none')
+  const [domainOption, setDomainOption] = useState<CustomSymbolDomainOption>('default')
+  const [inBetween, setInBetween] = useState(false)
   const [tagsText, setTagsText] = useState('')
 
   const [statusMessage, setStatusMessage] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null)
@@ -168,6 +211,9 @@ export default function SymbolEditorModal() {
     setCategory('appliances')
     setEndpointType('fixed_appliance')
     setScope('both')
+    setAbntRole('none')
+    setDomainOption('default')
+    setInBetween(false)
     setTagsText('')
     setTool('line')
     setStatusMessage(null)
@@ -198,6 +244,9 @@ export default function SymbolEditorModal() {
         setCategory(def.category)
         setEndpointType(def.endpointType)
         setScope(def.scope)
+        setAbntRole(def.abntRole ?? 'none')
+        setDomainOption(domainOptionFromDomains(def.inputDomain, def.outputDomain))
+        setInBetween(Boolean(def.inBetween))
         setTagsText(def.tags.join(', '))
         setTool('select')
         return
@@ -389,6 +438,7 @@ export default function SymbolEditorModal() {
 
     try {
       if (activeId === null || isCustomSymbolId(activeId)) {
+        const domains = domainsFromDomainOption(domainOption)
         const saved = upsertCustomSymbol({
           ...(isCustomSymbolId(activeId ?? undefined) ? { id: activeId as `custom_${string}` } : {}),
           name: trimmedName,
@@ -400,6 +450,9 @@ export default function SymbolEditorModal() {
           tags,
           svg: sanitized.svg,
           shapes: shapesToSave,
+          abntRole,
+          ...domains,
+          inBetween,
         })
         setActiveId(saved.id)
       } else {
@@ -432,6 +485,7 @@ export default function SymbolEditorModal() {
       return
     }
     const baseName = name.trim() || t('symbolEditor.untitled', 'New symbol')
+    const domains = domainsFromDomainOption(domainOption)
     const saved = upsertCustomSymbol({
       name: `${baseName} (cópia)`,
       shortName: shortName.trim() || undefined,
@@ -445,6 +499,9 @@ export default function SymbolEditorModal() {
         .filter(Boolean),
       svg: sanitized.svg,
       shapes: svgDirtyFromCode ? parseSvgToShapes(sanitized.svg) : shapes,
+      abntRole,
+      ...domains,
+      inBetween,
     })
     void loadSymbolIntoEditor(saved.id)
     setStatusMessage({
@@ -609,6 +666,31 @@ export default function SymbolEditorModal() {
               >
                 <Plus className="h-4 w-4" />
                 {t('symbolEditor.newSymbol', 'New symbol')}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  const added = installSolarAbntPresets()
+                  setFilter('custom')
+                  setStatusMessage({
+                    kind: 'ok',
+                    text:
+                      added > 0
+                        ? t('symbolEditor.messages.solarPresetsInstalled', {
+                            count: added,
+                            defaultValue: `${added} modelos solares (ABNT) adicionados à biblioteca.`,
+                          })
+                        : t(
+                            'symbolEditor.messages.solarPresetsAlreadyInstalled',
+                            'Todos os modelos solares (ABNT) já estão instalados.',
+                          ),
+                  })
+                }}
+                className="flex w-full items-center justify-center gap-1.5 rounded-md border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-900/40"
+              >
+                <Sun className="h-3.5 w-3.5" />
+                {t('symbolEditor.installSolarPresets', 'Modelos Solares (ABNT)')}
               </button>
 
               <div className="relative">
@@ -1051,6 +1133,51 @@ export default function SymbolEditorModal() {
                         <option value="situatieplan">{t('symbolEditor.scopes.situatieplan', 'Situation plan only')}</option>
                       </select>
                     </div>
+
+                    <div>
+                      <label className="mb-1 block text-xs font-medium text-gray-700 dark:text-gray-300">
+                        {t('symbolEditor.fields.abntRole', 'Papel normativo ABNT')}
+                      </label>
+                      <select
+                        value={abntRole}
+                        onChange={(e) => setAbntRole(e.target.value as CustomSymbolAbntRole)}
+                        className={inputClass}
+                      >
+                        {ABNT_ROLE_OPTIONS.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="mb-1 block text-xs font-medium text-gray-700 dark:text-gray-300">
+                        {t('symbolEditor.fields.electricalDomain', 'Domínio elétrico')}
+                      </label>
+                      <select
+                        value={domainOption}
+                        onChange={(e) => setDomainOption(e.target.value as CustomSymbolDomainOption)}
+                        className={inputClass}
+                      >
+                        <option value="default">Padrão / Nenhum</option>
+                        <option value="AC">CA (AC)</option>
+                        <option value="DC">CC (DC)</option>
+                        <option value="DC_TO_AC">Conversão CC → CA (DC → AC)</option>
+                      </select>
+                    </div>
+
+                    <label className="flex cursor-pointer items-center gap-2 rounded border border-gray-200 bg-white px-2.5 py-2 text-xs text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200">
+                      <input
+                        type="checkbox"
+                        checked={inBetween}
+                        onChange={(e) => setInBetween(e.target.checked)}
+                        className="rounded border-gray-300 text-sky-600 focus:ring-sky-500"
+                      />
+                      <span>
+                        {t('symbolEditor.fields.inBetween', 'Dispositivo em série no ramal (in-between)')}
+                      </span>
+                    </label>
 
                     <div>
                       <label className="mb-1 block text-xs font-medium text-gray-700 dark:text-gray-300">

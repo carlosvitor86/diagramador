@@ -1,6 +1,6 @@
 services:
   condui:
-    image: ghcr.io/xoliul/condui-community:latest
+    image: ghcr.io/carlosvitor86/diagramador:latest
     pull_policy: always
     restart: unless-stopped
     ports:

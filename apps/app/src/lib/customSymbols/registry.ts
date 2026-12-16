@@ -1,8 +1,10 @@
 import type { SymbolMetadata } from '@/lib/symbols'
+import type { ElectricalDomain } from '@/types/schema'
 import { sanitizeSymbolSvg } from './sanitizeSymbolSvg'
 import {
   customSymbolSvgPath,
   isCustomSymbolId,
+  type CustomSymbolAbntRole,
   type CustomSymbolDefinition,
   type CustomSymbolEndpointType,
   type CustomSymbolScope,
@@ -22,6 +24,23 @@ const ENDPOINT_TYPES = new Set<CustomSymbolEndpointType>([
 ])
 
 const SCOPES = new Set<CustomSymbolScope>(['both', 'eendraad', 'situatieplan'])
+
+const ABNT_ROLES = new Set<CustomSymbolAbntRole>([
+  'none',
+  'pv_string',
+  'pv_string_box_dc',
+  'pv_spd_dc',
+  'pv_dc_breaker',
+  'pv_dc_fuse',
+  'pv_dc_isolator',
+  'pv_inverter',
+  'pv_ac_protection_box',
+  'pv_spd_ac',
+  'pv_consumer_load',
+  'pv_utility_entry',
+])
+
+const ELECTRICAL_DOMAINS = new Set<ElectricalDomain>(['AC', 'DC'])
 
 export function syncCustomSymbolsRegistry(
   payload: CustomSymbolsPayload,
@@ -79,6 +98,12 @@ export function hasNativeSymbolSvgOverride(symbolId: string): boolean {
   return Boolean(overridesById.get(symbolId)?.svg)
 }
 
+export function getCustomSymbolAbntRole(symbolId: string | undefined): CustomSymbolAbntRole | undefined {
+  if (!symbolId || !isCustomSymbolId(symbolId)) return undefined
+  const role = customSymbolsById.get(symbolId)?.abntRole
+  return role && role !== 'none' ? role : undefined
+}
+
 export function customDefinitionToMetadata(def: CustomSymbolDefinition): SymbolMetadata {
   return {
     id: def.id,
@@ -89,6 +114,11 @@ export function customDefinitionToMetadata(def: CustomSymbolDefinition): SymbolM
     scope: def.scope,
     svgPath: customSymbolSvgPath(def.id),
     tags: def.tags,
+    ...(def.inputDomain ? { inputDomain: def.inputDomain } : {}),
+    ...(def.outputDomain ? { outputDomain: def.outputDomain } : {}),
+    ...(def.inputDomain && def.outputDomain
+      ? { portDomains: [def.inputDomain, def.outputDomain] as [ElectricalDomain, ElectricalDomain] }
+      : {}),
   }
 }
 
@@ -124,6 +154,16 @@ export function normalizeCustomSymbolsPayload(raw: unknown): CustomSymbolsPayloa
       const tags = Array.isArray(record.tags)
         ? record.tags.filter((t): t is string => typeof t === 'string' && t.trim().length > 0)
         : []
+      const abntRole = ABNT_ROLES.has(record.abntRole as CustomSymbolAbntRole)
+        ? (record.abntRole as CustomSymbolAbntRole)
+        : undefined
+      const inputDomain = ELECTRICAL_DOMAINS.has(record.inputDomain as ElectricalDomain)
+        ? (record.inputDomain as ElectricalDomain)
+        : undefined
+      const outputDomain = ELECTRICAL_DOMAINS.has(record.outputDomain as ElectricalDomain)
+        ? (record.outputDomain as ElectricalDomain)
+        : undefined
+      const inBetween = typeof record.inBetween === 'boolean' ? record.inBetween : undefined
 
       seenIds.add(record.id as string)
       customSymbols.push({
@@ -141,6 +181,10 @@ export function normalizeCustomSymbolsPayload(raw: unknown): CustomSymbolsPayloa
         tags,
         svg: sanitized.svg,
         ...(Array.isArray(record.shapes) ? { shapes: record.shapes } : {}),
+        ...(abntRole && abntRole !== 'none' ? { abntRole } : {}),
+        ...(inputDomain ? { inputDomain } : {}),
+        ...(outputDomain ? { outputDomain } : {}),
+        ...(inBetween !== undefined ? { inBetween } : {}),
         updatedAt:
           typeof record.updatedAt === 'string' && record.updatedAt
             ? record.updatedAt

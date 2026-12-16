@@ -5,11 +5,14 @@ import type { Issue, ValidationProject } from '../lib/validation/core/types'
 import { validationRulePacks } from '../lib/validation/rules'
 import validationI18n, { prepareValidationLanguage } from '../lib/validation/validationI18n'
 import { collectJunctionValidationIssuesForEdition } from '@/lib/junction/junctionHostedHooks'
+import { syncCustomSymbolsRegistry } from '@/lib/customSymbols/registry'
+import type { CustomSymbolsPayload } from '@/lib/customSymbols/types'
 
 type ValidationRequest = {
   type: 'validate'
   id: number
   project: ValidationProject
+  customSymbols?: CustomSymbolsPayload
   language: string
 }
 
@@ -21,6 +24,9 @@ const workerScope = self as unknown as DedicatedWorkerGlobalScope
 
 async function handleValidationRequest(request: ValidationRequest): Promise<void> {
   try {
+    if (request.customSymbols) {
+      syncCustomSymbolsRegistry(request.customSymbols)
+    }
     // Select the language after the await so it and the synchronous run share one JS turn.
     await prepareValidationLanguage(request.language)
     const run = validateProjectWithCoverage(request.project, { packs: validationRulePacks() })

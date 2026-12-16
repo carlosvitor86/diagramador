@@ -1,6 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, FileDown, FileUp, Menu, Tag } from 'lucide-react'
+import { ArrowLeft, FileDown, FileUp, Menu, Sun, Tag } from 'lucide-react'
 import {
   MENU_FLYOUT_ATTRIBUTE,
   MenuSubmenu,
@@ -78,6 +78,8 @@ import {
 import { logger } from '@/lib/logger'
 import { buildTimestampedExportFilename } from '@/lib/export/exportFilename'
 
+const SolarUnifilarModal = lazy(() => import('@/components/solar/SolarUnifilarModal'))
+
 export default function CommunityLayout({ demoMode = false }: { demoMode?: boolean }) {
   const { t } = useTranslation()
   const navigate = useLocalizedNavigate()
@@ -112,6 +114,7 @@ export default function CommunityLayout({ demoMode = false }: { demoMode?: boole
     typeof window === 'undefined' ? 1 : Math.max(window.innerWidth, 1)
   )
   const [menuOpen, setMenuOpen] = useState(false)
+  const [solarModalOpen, setSolarModalOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
   const documentImportInputRef = useRef<HTMLInputElement>(null)
   const compactEditor = useResponsiveEditorMode().isCompact
@@ -534,6 +537,15 @@ export default function CommunityLayout({ demoMode = false }: { demoMode?: boole
           </span>
         </div>
         <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setSolarModalOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-md border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-800 transition-colors hover:bg-amber-100 dark:border-amber-700/70 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-900/50"
+            title="Unifilar Solar FV (CC/CA + Equatorial)"
+          >
+            <Sun className="h-3.5 w-3.5" aria-hidden />
+            <span className="hidden md:inline">Solar FV</span>
+          </button>
           <EditorHelpButton />
           <ValidationStatusIcon />
           <EditorPreferencesToolbar />
@@ -599,6 +611,11 @@ export default function CommunityLayout({ demoMode = false }: { demoMode?: boole
         </div>
       </div>
       {isExporting ? <ExportProgress progress={exportProgress} currentPage={currentPage} /> : null}
+      {solarModalOpen ? (
+        <Suspense fallback={null}>
+          <SolarUnifilarModal open={solarModalOpen} onClose={() => setSolarModalOpen(false)} />
+        </Suspense>
+      ) : null}
     </div>
   )
 }

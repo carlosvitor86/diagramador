@@ -2804,6 +2804,56 @@
           "message": "EV charger without suitable 30 mA DC-safe RCD protection",
           "details": "EV charging points require an RCD ≤ 30 mA of type B, or type A with integrated DC fault protection (NBR 5410 / NBR 17019).",
           "remediation": "Use a type B 30 mA RCD or type A with integrated 6 mA DC protection in the charger."
+        },
+        "pv-module-earthing": {
+          "message": "PV modules missing earthing per ABNT NBR 16690",
+          "details": "PV module frames must be bonded to the earthing system with at least 4 mm² conductor (ABNT NBR 16690, 5.4).",
+          "remediation": "Connect PV array earthing in the Solar Unifilar workspace or enable PE on the string circuit."
+        },
+        "pv-dc-isolator": {
+          "message": "PV array missing DC disconnection",
+          "details": "ABNT NBR 16690 (7.3.6) requires DC-side isolation between the PV array and the inverter.",
+          "remediation": "Enable the inverter integrated DC switch or add a DC breaker/isolator in the DC protection box."
+        },
+        "pv-dc-spd": {
+          "message": "DC-side SPD missing in PV system",
+          "details": "Surge protection (DC SPD) is recommended between PV strings and inverter (ABNT NBR 16690, 7.3.8).",
+          "remediation": "Enable the DC SPD inside the DC protection box or place a PV DC SPD symbol."
+        },
+        "pv-string-overcurrent": {
+          "message": "PV string overcurrent protection non-compliant",
+          "details": "MPPTs with 3 or more parallel strings require per-string DC breaker or gPV fuse within 1.25×Isc to 2.4×Isc (NBR 16690, 7.3.3).",
+          "remediation": "Add properly rated DC breakers or gPV fuses for each parallel string."
+        },
+        "pv-dc-voltage-rating": {
+          "message": "PV string max DC voltage exceeds equipment or cable rating",
+          "details": "Temperature-corrected Voc (N × Voc × 1.15) exceeds DC breaker, SPD, inverter, or cable voltage rating (NBR 16690, 5.2).",
+          "remediation": "Reduce modules in series or select higher voltage rated DC equipment and cables."
+        },
+        "pv-dc-cable-min-section": {
+          "message": "Solar DC cable below 4 mm²",
+          "details": "Solar DC cables should be at least 4 mm² (ABNT NBR 16690 / NBR 16612).",
+          "remediation": "Increase solar DC cable section to at least 4 mm²."
+        },
+        "pv-inverter-earthing": {
+          "message": "PV inverter frame earthing missing or undersized",
+          "details": "Inverter chassis must be earthed and bonded to PE (NBR 16690, 5.4 / NBR 5410).",
+          "remediation": "Enable inverter mass earthing with at least 2.5 mm² PE conductor."
+        },
+        "pv-inverter-dedicated-ac": {
+          "message": "PV inverter AC circuit shared or breaker exceeds cable rating",
+          "details": "The PV inverter requires a dedicated AC circuit with breaker coordinated to cable section (NBR 5410).",
+          "remediation": "Keep the inverter on a dedicated AC circuit and coordinate breaker and cable size."
+        },
+        "pv-ac-spd": {
+          "message": "AC SPD missing on PV inverter protection box",
+          "details": "Inverter AC side should include surge protection (AC SPD) per ABNT NBR 5410 (5.4.2.1).",
+          "remediation": "Enable AC SPD inside the AC protection box."
+        },
+        "pv-equatorial-entry-compliance": {
+          "message": "Utility entry differs from Equatorial Energia table",
+          "details": "Main breaker, client conductor, or earthing falls below the selected Equatorial Table 1/2 tier or inverter current.",
+          "remediation": "Update utility entry ratings or select the matching Equatorial table tier."
         }
       }
     },
@@ -4656,7 +4706,10 @@
       "category": "Category",
       "endpointType": "Electrical behavior",
       "scope": "Available in",
-      "tags": "Search tags (comma-separated)"
+      "tags": "Search tags (comma-separated)",
+      "abntRole": "ABNT normative role",
+      "electricalDomain": "Electrical domain",
+      "inBetween": "In-series branch device (in-between)"
     },
     "endpointTypes": {
       "fixed_appliance": "Fixed appliance / Load",
@@ -4700,7 +4753,10 @@
       "svgImported": "SVG imported and normalized to 48×48.",
       "svgImportError": "Could not read SVG file.",
       "libraryImported": "Imported {{custom}} custom and {{overrides}} edited symbols.",
-      "libraryImportError": "Invalid library JSON file."
-    }
+      "libraryImportError": "Invalid library JSON file.",
+      "solarPresetsInstalled": "{{count}} solar (ABNT) presets added to library.",
+      "solarPresetsAlreadyInstalled": "All solar (ABNT) presets are already installed."
+    },
+    "installSolarPresets": "Solar Presets (ABNT)"
   }
 }

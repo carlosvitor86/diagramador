@@ -2071,6 +2071,8 @@ export interface Project {
       signatureDataUrl: string | null
       logoDataUrl: string | null
     }
+    /** Optional parametric Solar PV unifilar + Equatorial utility entry configuration. */
+    solarPvSystem?: import('@/lib/solar/types').SolarPvSystemConfig
     /** Optional sidecar references for imported source files. */
     importSources?: {
       trik?: {

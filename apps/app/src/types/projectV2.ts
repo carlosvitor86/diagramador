@@ -96,6 +96,7 @@ export interface ProjectV2Meta {
   showConduiBranding?: boolean
   installerHeading?: string
   installerOverride?: ProjectMetadata['installerOverride']
+  solarPvSystem?: ProjectMetadata['solarPvSystem']
   importSources?: ProjectMetadata['importSources']
 }
 

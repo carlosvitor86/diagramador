@@ -1,4 +1,5 @@
 import type { Issue, ValidationProject } from './core/types'
+import { useCustomSymbolsStore } from '@/stores/customSymbolsStore'
 
 type ValidationWorkerResponse =
   | { type: 'result'; id: number; issues: Issue[] }
@@ -101,6 +102,7 @@ export function validateProjectInWorker(project: ValidationProject): Promise<Iss
         type: 'validate',
         id,
         project,
+        customSymbols: useCustomSymbolsStore.getState().exportLibraryPayload(),
         language:
           typeof document === 'undefined'
             ? 'nl-BE'

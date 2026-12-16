@@ -2803,6 +2803,56 @@
           "message": "Carregador de VE sem proteção DR ≤ 30 mA adequada para CC",
           "details": "Pontos de recarga de veículo elétrico exigem DR de até 30 mA tipo B ou tipo A com proteção integrada contra fuga CC (NBR 5410 / NBR 17019).",
           "remediation": "Utilize DR ≤ 30 mA tipo B ou tipo A com detecção CC de 6 mA integrada no carregador."
+        },
+        "pv-module-earthing": {
+          "message": "Módulos fotovoltaicos sem aterramento conforme ABNT NBR 16690",
+          "details": "As estruturas e carcaças dos módulos fotovoltaicos devem estar interligadas ao sistema de aterramento com condutor mínimo de 4 mm² (ABNT NBR 16690, 5.4).",
+          "remediation": "Conecte o aterramento das massas dos módulos FV no unifilar solar ou habilite o condutor de proteção (PE) no circuito das strings."
+        },
+        "pv-dc-isolator": {
+          "message": "Arranjo fotovoltaico sem seccionamento CC",
+          "details": "A ABNT NBR 16690 (7.3.6) exige dispositivo de seccionamento no lado CC entre o arranjo fotovoltaico e o inversor.",
+          "remediation": "Habilite \"Chave DC acoplada no inversor\" ou inclua Disjuntor CC / Chave Seccionadora CC na caixa de proteção CC."
+        },
+        "pv-dc-spd": {
+          "message": "DPS no lado CC ausente no sistema fotovoltaico",
+          "details": "Recomenda-se dispositivo de proteção contra surtos (DPS CC) entre as strings fotovoltaicas e o inversor (ABNT NBR 16690, 7.3.8).",
+          "remediation": "Ative o DPS Solar CC na Caixa de Proteção CC ou adicione um símbolo com papel DPS Solar CC no circuito."
+        },
+        "pv-string-overcurrent": {
+          "message": "Proteção de sobrecorrente de strings CC fora da ABNT NBR 16690",
+          "details": "MPPTs com 3 ou mais strings em paralelo exigem proteção contra sobrecorrente (DJ CC ou fusível gPV) por string dentro da faixa 1,25×Isc ≤ In ≤ 2,4×Isc (NBR 16690, 7.3.3).",
+          "remediation": "Adicione Disjuntor CC ou fusível gPV dimensionado entre 1,25×Isc e 2,4×Isc em cada string em paralelo."
+        },
+        "pv-dc-voltage-rating": {
+          "message": "Tensão máxima CC da string excede equipamento ou cabo",
+          "details": "A tensão de circuito aberto corrigida (N × Voc × 1,15) ultrapassa a tensão máxima suportada pelo DJ CC, DPS CC, inversor ou isolação do cabo (NBR 16690, 5.2).",
+          "remediation": "Reduza o número de módulos em série na string ou utilize equipamentos e cabos com classe de tensão CC superior (ex.: 1000 VDC / 1500 VDC)."
+        },
+        "pv-dc-cable-min-section": {
+          "message": "Condutor solar CC abaixo de 4 mm²",
+          "details": "Recomenda-se seção mínima de 4 mm² nos cabos fotovoltaicos do lado CC entre módulos, caixa de proteção e inversor (ABNT NBR 16690 / NBR 16612).",
+          "remediation": "Altere a bitola dos cabos CC solares para pelo menos 4 mm²."
+        },
+        "pv-inverter-earthing": {
+          "message": "Aterramento da massa do inversor ausente ou subdimensionado",
+          "details": "A carcaça metálica do inversor fotovoltaico deve ser aterrada e interligada ao condutor de proteção (PE) da instalação (NBR 16690, 5.4 / NBR 5410).",
+          "remediation": "Habilite o aterramento da massa do inversor com cabo mínimo de 2,5 mm² conectado ao terra/PE."
+        },
+        "pv-inverter-dedicated-ac": {
+          "message": "Circuito CA do inversor compartilhado ou disjuntor acima do cabo",
+          "details": "O inversor fotovoltaico deve possuir circuito CA exclusivo, sem tomadas ou iluminação misturadas, com disjuntor coordenado à seção do condutor (NBR 5410, 5.3.4 / 9.5.3.1).",
+          "remediation": "Mantenha o inversor em circuito CA exclusivo e ajuste o disjuntor ou a bitola do cabo CA."
+        },
+        "pv-ac-spd": {
+          "message": "DPS CA ausente na proteção do inversor fotovoltaico",
+          "details": "A saída CA do inversor deve contar com proteção contra surtos (DPS CA) coordenada ao sistema (ABNT NBR 5410, 5.4.2.1).",
+          "remediation": "Habilite o DPS CA Classe II na Caixa de Proteção CA do sistema fotovoltaico."
+        },
+        "pv-equatorial-entry-compliance": {
+          "message": "Padrão de entrada diverge da tabela Equatorial Energia",
+          "details": "O disjuntor geral, a bitola do condutor do cliente ou o aterramento do padrão estão abaixo do mínimo da faixa selecionada na Tabela 1/2 da Equatorial ou da corrente do inversor.",
+          "remediation": "Ajuste o disjuntor, cabo do cliente e aterramento no Padrão Equatorial ou selecione a faixa compatível com a instalação."
         }
       }
     },
@@ -4656,7 +4706,10 @@
       "category": "Categoria",
       "endpointType": "Comportamento elétrico",
       "scope": "Disponível em",
-      "tags": "Tags de busca (separadas por vírgula)"
+      "tags": "Tags de busca (separadas por vírgula)",
+      "abntRole": "Papel normativo ABNT",
+      "electricalDomain": "Domínio elétrico",
+      "inBetween": "Dispositivo em série no ramal (in-between)"
     },
     "endpointTypes": {
       "fixed_appliance": "Equipamento fixo / Carga",
@@ -4700,7 +4753,10 @@
       "svgImported": "SVG importado e normalizado para 48×48.",
       "svgImportError": "Não foi possível ler o arquivo SVG.",
       "libraryImported": "Importados {{custom}} personalizados e {{overrides}} editados.",
-      "libraryImportError": "Arquivo JSON de biblioteca inválido."
-    }
+      "libraryImportError": "Arquivo JSON de biblioteca inválido.",
+      "solarPresetsInstalled": "{{count}} modelos solares (ABNT) adicionados à biblioteca.",
+      "solarPresetsAlreadyInstalled": "Todos os modelos solares (ABNT) já estão instalados."
+    },
+    "installSolarPresets": "Modelos Solares (ABNT)"
   }
 }

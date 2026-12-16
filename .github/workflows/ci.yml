@@ -59,6 +59,7 @@ jobs:
 
           grep --fixed-strings '"edition":"community"' health.json
           curl --fail --silent http://127.0.0.1:8080/nl/ | grep --fixed-strings 'id="root"'
+          curl --fail --silent http://127.0.0.1:8080/pt/ | grep --fixed-strings 'id="root"'
 
           unavailable_status="$(
             curl --silent --output /dev/null --write-out '%{http_code}' \
@@ -110,7 +111,7 @@ jobs:
         id: metadata
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/xoliul/condui-community
+          images: ghcr.io/carlosvitor86/diagramador
           tags: |
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/master' }}
             type=raw,value=preview-${{ steps.preview.outputs.name }},enable=${{ steps.preview.outputs.name != '' }}

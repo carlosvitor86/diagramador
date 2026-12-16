@@ -757,6 +757,7 @@ export function migrateProjectV1ToV2(project: Project): ProjectV2 {
       inspectionAgency: project.project.inspectionAgency,
       showInspectionAgencyInInfoBlock: project.project.showInspectionAgencyInInfoBlock,
       installerOverride: project.project.installerOverride,
+      ...(project.project.solarPvSystem ? { solarPvSystem: project.project.solarPvSystem } : {}),
       importSources: project.project.importSources,
     },
     site: {

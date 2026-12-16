@@ -11,6 +11,16 @@ const definitions: Array<[string, string, ScopeType, Severity, string, string]> 
   ['surge-protection', 'brazilSurgeProtection', 'board', 'warning', 'ABNT NBR 5410', 'NBR 5410, 5.4.2.1'],
   ['ev-dedicated-circuit', 'brazilEvDedicatedCircuit', 'circuit', 'warning', 'ABNT NBR 5410 / NBR 17019', 'NBR 5410, 9.5.3.1 / NBR 17019'],
   ['ev-residual-protection', 'brazilEvResidualProtection', 'circuit', 'warning', 'ABNT NBR 5410 / NBR 17019', 'NBR 5410 / NBR 17019'],
+  ['pv-module-earthing', 'brazilPvModuleEarthing', 'board', 'error', 'ABNT NBR 16690', 'NBR 16690, 5.4'],
+  ['pv-dc-isolator', 'brazilPvDcIsolator', 'board', 'error', 'ABNT NBR 16690', 'NBR 16690, 7.3.6'],
+  ['pv-dc-spd', 'brazilPvDcSpd', 'board', 'warning', 'ABNT NBR 16690', 'NBR 16690, 7.3.8'],
+  ['pv-string-overcurrent', 'brazilPvStringOvercurrent', 'board', 'error', 'ABNT NBR 16690', 'NBR 16690, 7.3.3'],
+  ['pv-dc-voltage-rating', 'brazilPvDcVoltageRating', 'board', 'error', 'ABNT NBR 16690', 'NBR 16690, 5.2'],
+  ['pv-dc-cable-min-section', 'brazilPvDcCableMinSection', 'board', 'warning', 'ABNT NBR 16690 / NBR 16612', 'NBR 16690 / NBR 16612'],
+  ['pv-inverter-earthing', 'brazilPvInverterEarthing', 'board', 'error', 'ABNT NBR 16690 / NBR 5410', 'NBR 16690, 5.4 / NBR 5410'],
+  ['pv-inverter-dedicated-ac', 'brazilPvInverterDedicatedAc', 'circuit', 'warning', 'ABNT NBR 5410 / NBR 16690', 'NBR 5410, 5.3.4 / 9.5.3.1'],
+  ['pv-ac-spd', 'brazilPvAcSpd', 'board', 'warning', 'ABNT NBR 5410', 'NBR 5410, 5.4.2.1'],
+  ['pv-equatorial-entry-compliance', 'brazilPvEquatorialEntryCompliance', 'board', 'warning', 'Equatorial NT — Tabelas 1 e 2', 'Equatorial 127/220V e 220/380V'],
 ]
 
 const rules: RuleDef[] = definitions.map(([id, check, scope, severity, standard, section]) => ({

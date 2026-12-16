@@ -309,7 +309,8 @@ export function isSwitchOrRelay(symbol: SymbolMetadata): boolean {
 export function isInBetweenDevice(symbol: SymbolMetadata): boolean {
   const id = symbol.id
   if (isCustomSymbolId(id)) {
-    return getCustomSymbolDefinition(id)?.endpointType === 'switch'
+    const def = getCustomSymbolDefinition(id)
+    return def?.endpointType === 'switch' || def?.inBetween === true
   }
   return (
     id === 'switch' ||
@@ -398,7 +399,8 @@ export function isFixedApplianceSymbol(symbol: SymbolMetadata): boolean {
 export function isActualEndpointSymbol(symbol: SymbolMetadata): boolean {
   const id = symbol.id
   if (isCustomSymbolId(id)) {
-    return getCustomSymbolDefinition(id)?.endpointType !== 'switch'
+    const def = getCustomSymbolDefinition(id)
+    return def?.endpointType !== 'switch' && def?.inBetween !== true
   }
   return (
     id === 'socket' ||
@@ -449,6 +451,9 @@ export function isActualEndpointSymbol(symbol: SymbolMetadata): boolean {
  */
 export function isInBetweenEndpoint(ep: Endpoint): boolean {
   if (ep.type === 'switch') return true
+  if (isCustomSymbolId(ep.symbol)) {
+    return Boolean(getCustomSymbolDefinition(ep.symbol)?.inBetween)
+  }
   return (
     ep.symbol === 'domotica' ||
     ep.symbol === 'mcb' ||

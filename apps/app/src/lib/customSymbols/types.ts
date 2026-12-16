@@ -1,3 +1,5 @@
+import type { ElectricalDomain } from '@/types/schema'
+
 export type LineShape = {
   id: string
   type: 'line'
@@ -88,6 +90,20 @@ export type VectorShape =
 export type CustomSymbolEndpointType = 'fixed_appliance' | 'socket' | 'switch' | 'light_point'
 export type CustomSymbolScope = 'both' | 'eendraad' | 'situatieplan'
 
+export type CustomSymbolAbntRole =
+  | 'none'
+  | 'pv_string'
+  | 'pv_string_box_dc'
+  | 'pv_spd_dc'
+  | 'pv_dc_breaker'
+  | 'pv_dc_fuse'
+  | 'pv_dc_isolator'
+  | 'pv_inverter'
+  | 'pv_ac_protection_box'
+  | 'pv_spd_ac'
+  | 'pv_consumer_load'
+  | 'pv_utility_entry'
+
 export interface CustomSymbolDefinition {
   id: `custom_${string}`
   name: string
@@ -99,6 +115,14 @@ export interface CustomSymbolDefinition {
   tags: string[]
   svg: string
   shapes?: VectorShape[]
+  /** Optional ABNT / Equatorial normative role for validation rules. */
+  abntRole?: CustomSymbolAbntRole
+  /** Optional input electrical domain (AC or DC). */
+  inputDomain?: ElectricalDomain
+  /** Optional output electrical domain (AC or DC). */
+  outputDomain?: ElectricalDomain
+  /** When true, can sit in-series (in-between) on a branch like a protection box or isolator. */
+  inBetween?: boolean
   updatedAt: string
 }
 
