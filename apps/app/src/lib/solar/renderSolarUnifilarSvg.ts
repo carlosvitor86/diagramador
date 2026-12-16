@@ -1,9 +1,47 @@
 import {
   formatSolarCableLabel,
   resolveAcConductorMarks,
+  type SolarBlockOffset,
   type SolarDcStringProtection,
+  type SolarLayoutBlockId,
   type SolarPvSystemConfig,
 } from './types'
+
+export interface SolarLayoutHitBox {
+  id: SolarLayoutBlockId
+  label: string
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+function getBlockOffset(
+  config: SolarPvSystemConfig,
+  id: SolarLayoutBlockId,
+): SolarBlockOffset {
+  const off = config.layoutOffsets?.[id]
+  return {
+    dx: Number.isFinite(off?.dx) ? (off?.dx ?? 0) : 0,
+    dy: Number.isFinite(off?.dy) ? (off?.dy ?? 0) : 0,
+  }
+}
+
+function drawOrthoWire(
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  stroke = '#0f172a',
+  strokeWidth = 1.2,
+  bendXOverride?: number,
+): string {
+  if (Math.abs(y1 - y2) < 1.5) {
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${strokeWidth}"/>`
+  }
+  const midX = bendXOverride ?? (x1 + x2) / 2
+  return `<polyline points="${x1},${y1} ${midX},${y1} ${midX},${y2} ${x2},${y2}" fill="none" stroke="${stroke}" stroke-width="${strokeWidth}"/>`
+}
 
 function esc(value: unknown): string {
   return String(value ?? '')
@@ -225,21 +263,28 @@ export function renderSolarUnifilarSvg(config: SolarPvSystemConfig): {
   svg: string
   width: number
   height: number
+  hitBoxes: SolarLayoutHitBox[]
 } {
   const stroke = '#0f172a'
   const strings = config.strings
   const mppts = config.inverter.mppts.length > 0 ? config.inverter.mppts : [{ id: 'mppt_1', index: 1, stringInputs: 1 }]
 
-  // Vertical layout sizing
+  const strOff = getBlockOffset(config, 'strings')
+  const dcOff = getBlockOffset(config, 'dcBox')
+  const invOff = getBlockOffset(config, 'inverter')
+  const acOff = getBlockOffset(config, 'acBox')
+  const loadOff = getBlockOffset(config, 'consumerLoad')
+  const entryOff = getBlockOffset(config, 'utilityEntry')
+
+  // Vertical layout sizing (base coordinates before per-block offsets)
   const stringHeaderCount = Math.max(1, strings.length)
-  const topHeaderBaseY = 48
-  const stringsBlockTop = topHeaderBaseY + stringHeaderCount * 36 + 52
+  const baseTopHeaderY = 48
+  const baseStringsBlockTop = baseTopHeaderY + stringHeaderCount * 36 + 52
   const laneSpacing = 104
   const moduleW = 102
   const moduleH = 74
 
   // Inverter dimensions & MPPT slot coordinates
-  const invX = 870
   const invW = 216
   const mpptInputRowH = 22
   const mpptBlockGap = 24
@@ -255,29 +300,121 @@ export function renderSolarUnifilarSvg(config: SolarPvSystemConfig): {
   const invH = Math.max(240, mpptContentH + 30)
 
   const stringsTotalH = Math.max(1, strings.length) * laneSpacing
-  const invY = Math.max(stringsBlockTop - 6, stringsBlockTop + (stringsTotalH - invH) / 2 - 10)
+  const baseInvY = Math.max(
+    baseStringsBlockTop - 6,
+    baseStringsBlockTop + (stringsTotalH - invH) / 2 - 10,
+  )
+  const baseAcBusY = Math.round(baseInvY + invH * 0.45)
+
+  // Effective per-block origins with user drag offsets applied
+  const strX = Math.max(65, 115 + strOff.dx)
+  const topHeaderBaseY = Math.max(24, baseTopHeaderY + strOff.dy)
+  const stringsBlockTop = topHeaderBaseY + stringHeaderCount * 36 + 52
+
+  const dcBoxX = Math.max(240, 350 + dcOff.dx)
+  const dcBoxW = 408
+  const dcBoxTop = Math.max(20, baseStringsBlockTop - 28 + dcOff.dy)
+  const dcBoxH = Math.max(180, strings.length * laneSpacing + 46)
+  const dcStringsBlockTop = dcBoxTop + 28
+
+  const invX = Math.max(300, 870 + invOff.dx)
+  const invY = Math.max(90, baseInvY + invOff.dy)
   const acBusY = Math.round(invY + invH * 0.45)
 
-  // Horizontal coordinates
-  const strX = 115
-  const dcBoxX = 350
-  const dcBoxW = 408
-  const acBoxX = 1185
+  const acBoxX = Math.max(400, 1185 + acOff.dx)
   const acBoxW = 212
-  const tapX = 1520
-  const entryX = 1665
-  const entryW = 415
-  const entryY = acBusY - 125
-  const entryH = 290
+  const acBoxWireY = Math.max(120, baseAcBusY + acOff.dy)
+  const acBoxTop = acBoxWireY - 96
+  const acBoxH = 228
 
+  const tapX = Math.max(450, 1520 + loadOff.dx)
+  const tapBusY = config.acProtectionBox.enabled ? acBoxWireY : acBusY
+  const loadY = Math.max(40, baseAcBusY + 125 + loadOff.dy)
+
+  const entryX = Math.max(550, 1665 + entryOff.dx)
+  const entryW = 415
+  const entryY = Math.max(120, baseAcBusY - 125 + entryOff.dy)
+  const entryH = 290
+  const entryMeterCy = entryY + 125
+
+  const lastStringBottomY =
+    stringsBlockTop + Math.max(0, strings.length - 1) * laneSpacing + moduleH
+  const contentRight = Math.max(
+    2160,
+    entryX + entryW + 90,
+    tapX + 140,
+    acBoxX + acBoxW + 120,
+    invX + invW + 120,
+  )
   const contentBottom = Math.max(
-    stringsBlockTop + stringsTotalH + 90,
+    820,
+    lastStringBottomY + 110,
+    dcBoxTop + dcBoxH + 80,
     invY + invH + 110,
-    acBusY + 250,
+    loadY + 140,
     entryY + entryH + 90,
   )
-  const width = 2160
-  const height = Math.max(820, Math.round(contentBottom))
+  const width = Math.round(contentRight)
+  const height = Math.round(contentBottom)
+
+  const hitBoxes: SolarLayoutHitBox[] = [
+    {
+      id: 'strings',
+      label: 'Strings FV',
+      x: Math.max(8, strX - 90),
+      y: Math.max(8, topHeaderBaseY - 22),
+      width: 310,
+      height: lastStringBottomY - topHeaderBaseY + 72,
+    },
+    ...(config.dcProtectionBox.enabled && strings.length > 0
+      ? [
+          {
+            id: 'dcBox' as const,
+            label: 'Caixa Proteção CC',
+            x: dcBoxX,
+            y: dcBoxTop,
+            width: dcBoxW,
+            height: dcBoxH,
+          },
+        ]
+      : []),
+    {
+      id: 'inverter',
+      label: 'Inversor FV',
+      x: invX - 12,
+      y: Math.max(8, invY - 88),
+      width: invW + 46,
+      height: invH + (config.inverter.massEarthingEnabled ? 155 : 100),
+    },
+    ...(config.acProtectionBox.enabled
+      ? [
+          {
+            id: 'acBox' as const,
+            label: 'Caixa Proteção CA',
+            x: acBoxX,
+            y: acBoxTop,
+            width: acBoxW,
+            height: acBoxH,
+          },
+        ]
+      : []),
+    {
+      id: 'consumerLoad',
+      label: 'Carga do Consumidor',
+      x: tapX - 110,
+      y: loadY - 10,
+      width: 220,
+      height: 112,
+    },
+    {
+      id: 'utilityEntry',
+      label: 'Padrão Equatorial',
+      x: entryX - 10,
+      y: Math.max(8, entryY - (config.utilityEntry.showDeliveryPoint ? 170 : 12)),
+      width: entryW + 20,
+      height: entryH + (config.utilityEntry.showDeliveryPoint ? 215 : 60),
+    },
+  ]
 
   const parts: string[] = []
 
@@ -298,8 +435,6 @@ export function renderSolarUnifilarSvg(config: SolarPvSystemConfig): {
   })
 
   // 2. DC Protection Box dashed enclosure
-  const dcBoxTop = stringsBlockTop - 28
-  const dcBoxH = Math.max(180, strings.length * laneSpacing + 46)
   if (config.dcProtectionBox.enabled && strings.length > 0) {
     parts.push(
       `<rect x="${dcBoxX}" y="${dcBoxTop}" width="${dcBoxW}" height="${dcBoxH}" fill="none" stroke="${stroke}" stroke-width="1.2" stroke-dasharray="10 6"/>`,
@@ -329,11 +464,12 @@ export function renderSolarUnifilarSvg(config: SolarPvSystemConfig): {
 
   // 3. Draw each PV string lane -> DC cables -> DC Protection -> MPPT dot
   const arrayEarthX = strX - 28
-  const lastStringBottomY = stringsBlockTop + Math.max(0, strings.length - 1) * laneSpacing + moduleH
 
   strings.forEach((str, idx) => {
     const laneTop = stringsBlockTop + idx * laneSpacing
     const wireY = laneTop + moduleH / 2
+    const dcLaneTop = dcStringsBlockTop + idx * laneSpacing
+    const dcWireY = dcLaneTop + moduleH / 2
     const prot = getStringProtection(config, str.id)
 
     // Module symbol: rectangle + chevron triangle
@@ -346,15 +482,15 @@ export function renderSolarUnifilarSvg(config: SolarPvSystemConfig): {
 
     // Wire from module to DC protection box (or direct to inverter)
     const boxEntryX = config.dcProtectionBox.enabled ? dcBoxX : invX
+    const seg1DestY = config.dcProtectionBox.enabled ? dcWireY : wireY
     const seg1MidX = (strX + moduleW + boxEntryX) / 2
+    parts.push(drawOrthoWire(strX + moduleW, wireY, boxEntryX, seg1DestY, stroke, 1.2))
     parts.push(
-      `<line x1="${strX + moduleW}" y1="${wireY}" x2="${boxEntryX}" y2="${wireY}" stroke="${stroke}" stroke-width="1.2"/>`,
-    )
-    parts.push(
-      `<text x="${seg1MidX}" y="${wireY - 8}" text-anchor="middle" font-size="11.5" fill="${stroke}">${esc(formatSolarCableLabel(str.cableToBox))}</text>`,
+      `<text x="${seg1MidX}" y="${Math.min(wireY, seg1DestY) - 8}" text-anchor="middle" font-size="11.5" fill="${stroke}">${esc(formatSolarCableLabel(str.cableToBox))}</text>`,
     )
 
     let currentX = boxEntryX
+    let currentY = seg1DestY
     if (config.dcProtectionBox.enabled) {
       // Inside DC Protection Box
       const spdTapX = dcBoxX + 115
@@ -363,7 +499,7 @@ export function renderSolarUnifilarSvg(config: SolarPvSystemConfig): {
 
       // Wire across DC box to first device
       parts.push(
-        `<line x1="${dcBoxX}" y1="${wireY}" x2="${cursorX}" y2="${wireY}" stroke="${stroke}" stroke-width="1.2"/>`,
+        `<line x1="${dcBoxX}" y1="${dcWireY}" x2="${cursorX}" y2="${dcWireY}" stroke="${stroke}" stroke-width="1.2"/>`,
       )
 
       if (prot.spdEnabled) {
@@ -373,7 +509,7 @@ export function renderSolarUnifilarSvg(config: SolarPvSystemConfig): {
           `Imax = ${prot.spdImaxKa} kA`,
           ...(prot.spdUcV ? [`${prot.spdUcV}VDC`] : []),
         ]
-        parts.push(drawSpdBranch(spdTapX, wireY, spdLines, 'left', stroke))
+        parts.push(drawSpdBranch(spdTapX, dcWireY, spdLines, 'left', stroke))
       }
 
       if (prot.breakerEnabled) {
@@ -381,7 +517,7 @@ export function renderSolarUnifilarSvg(config: SolarPvSystemConfig): {
         parts.push(
           drawArcBreaker(
             brkCx,
-            wireY,
+            dcWireY,
             prot.breakerPoles,
             `DJ CC ${prot.breakerMaxVdc}VDC`,
             `${prot.breakerRatingA}A`,
@@ -394,7 +530,7 @@ export function renderSolarUnifilarSvg(config: SolarPvSystemConfig): {
       if (prot.fuseEnabled) {
         if (cursorX > deviceStartX) {
           parts.push(
-            `<line x1="${cursorX}" y1="${wireY}" x2="${cursorX + 20}" y2="${wireY}" stroke="${stroke}" stroke-width="1.2"/>`,
+            `<line x1="${cursorX}" y1="${dcWireY}" x2="${cursorX + 20}" y2="${dcWireY}" stroke="${stroke}" stroke-width="1.2"/>`,
           )
           cursorX += 20
         }
@@ -402,7 +538,7 @@ export function renderSolarUnifilarSvg(config: SolarPvSystemConfig): {
         parts.push(
           drawFuseSymbol(
             fuseCx,
-            wireY,
+            dcWireY,
             `gPV ${prot.fuseRatingA ?? 15}A`,
             stroke,
           ),
@@ -413,7 +549,7 @@ export function renderSolarUnifilarSvg(config: SolarPvSystemConfig): {
       if (prot.isolatorEnabled) {
         if (cursorX > deviceStartX) {
           parts.push(
-            `<line x1="${cursorX}" y1="${wireY}" x2="${cursorX + 18}" y2="${wireY}" stroke="${stroke}" stroke-width="1.2"/>`,
+            `<line x1="${cursorX}" y1="${dcWireY}" x2="${cursorX + 18}" y2="${dcWireY}" stroke="${stroke}" stroke-width="1.2"/>`,
           )
           cursorX += 18
         }
@@ -421,7 +557,7 @@ export function renderSolarUnifilarSvg(config: SolarPvSystemConfig): {
         parts.push(
           drawDcIsolator(
             isoCx,
-            wireY,
+            dcWireY,
             `SECC. ${prot.isolatorRatingA ?? 32}A`,
             stroke,
           ),
@@ -431,29 +567,22 @@ export function renderSolarUnifilarSvg(config: SolarPvSystemConfig): {
 
       const boxExitX = dcBoxX + dcBoxW
       parts.push(
-        `<line x1="${cursorX}" y1="${wireY}" x2="${boxExitX}" y2="${wireY}" stroke="${stroke}" stroke-width="1.2"/>`,
+        `<line x1="${cursorX}" y1="${dcWireY}" x2="${boxExitX}" y2="${dcWireY}" stroke="${stroke}" stroke-width="1.2"/>`,
       )
       currentX = boxExitX
+      currentY = dcWireY
     }
 
     // Wire from DC Box (or module) to Inverter MPPT input dot
     const target = mpptSlotCoords.get(`${str.mpptIndex}:${str.inputIndex}`) ?? {
       x: slotDotX,
-      y: wireY,
+      y: currentY,
     }
     const bendX = invX - 36 - idx * 8
     const seg2LabelX = (currentX + bendX) / 2
-    if (Math.abs(target.y - wireY) < 1.5) {
-      parts.push(
-        `<line x1="${currentX}" y1="${wireY}" x2="${target.x}" y2="${target.y}" stroke="${stroke}" stroke-width="1.2"/>`,
-      )
-    } else {
-      parts.push(
-        `<polyline points="${currentX},${wireY} ${bendX},${wireY} ${bendX},${target.y} ${target.x},${target.y}" fill="none" stroke="${stroke}" stroke-width="1.2"/>`,
-      )
-    }
+    parts.push(drawOrthoWire(currentX, currentY, target.x, target.y, stroke, 1.2, bendX))
     parts.push(
-      `<text x="${seg2LabelX}" y="${wireY - 8}" text-anchor="middle" font-size="11.5" fill="${stroke}">${esc(formatSolarCableLabel(str.cableToInverter))}</text>`,
+      `<text x="${seg2LabelX}" y="${currentY - 8}" text-anchor="middle" font-size="11.5" fill="${stroke}">${esc(formatSolarCableLabel(str.cableToInverter))}</text>`,
     )
   })
 
@@ -547,13 +676,13 @@ export function renderSolarUnifilarSvg(config: SolarPvSystemConfig): {
 
   // 5. AC Bus & Cable 1: Inverter -> AC Protection Box
   const acBoxEntryX = config.acProtectionBox.enabled ? acBoxX : tapX
-  parts.push(
-    `<line x1="${invAcOutX}" y1="${acBusY}" x2="${acBoxEntryX}" y2="${acBusY}" stroke="${stroke}" stroke-width="1.3"/>`,
-  )
+  const acBoxEntryY = config.acProtectionBox.enabled ? acBoxWireY : tapBusY
+  parts.push(drawOrthoWire(invAcOutX, acBusY, acBoxEntryX, acBoxEntryY, stroke, 1.3))
   const acMarks1 = resolveAcConductorMarks(config, 'inverterToAcBox')
+  const acMarks1X = Math.max(acPeTapX + 36, (acPeTapX + acBoxEntryX) / 2 + 12)
   parts.push(
     drawHorizontalConductorMarks(
-      (acPeTapX + acBoxEntryX) / 2 + 12,
+      acMarks1X,
       acBusY,
       acMarks1,
       formatSolarCableLabel(config.acConductors.inverterToAcBox),
@@ -563,21 +692,20 @@ export function renderSolarUnifilarSvg(config: SolarPvSystemConfig): {
 
   // 6. AC Protection Box
   let afterAcBoxX = acBoxEntryX
+  let afterAcBoxY = acBoxEntryY
   if (config.acProtectionBox.enabled) {
-    const acBoxTop = acBusY - 96
-    const acBoxH = 228
     parts.push(
       `<rect x="${acBoxX}" y="${acBoxTop}" width="${acBoxW}" height="${acBoxH}" fill="none" stroke="${stroke}" stroke-width="1.2" stroke-dasharray="10 6"/>`,
     )
     const acBrkCx = acBoxX + 78
     const acSpdTapX = acBoxX + 148
     parts.push(
-      `<line x1="${acBoxX}" y1="${acBusY}" x2="${acBrkCx - 22}" y2="${acBusY}" stroke="${stroke}" stroke-width="1.3"/>`,
+      `<line x1="${acBoxX}" y1="${acBoxWireY}" x2="${acBrkCx - 22}" y2="${acBoxWireY}" stroke="${stroke}" stroke-width="1.3"/>`,
     )
     parts.push(
       drawArcBreaker(
         acBrkCx,
-        acBusY,
+        acBoxWireY,
         config.acProtectionBox.breakerPoles,
         `DISJUNTOR In = ${config.acProtectionBox.breakerRatingA}A`,
         `TIPO "${config.acProtectionBox.breakerCurve}"`,
@@ -585,14 +713,14 @@ export function renderSolarUnifilarSvg(config: SolarPvSystemConfig): {
       ),
     )
     parts.push(
-      `<line x1="${acBrkCx + 22}" y1="${acBusY}" x2="${acBoxX + acBoxW}" y2="${acBusY}" stroke="${stroke}" stroke-width="1.3"/>`,
+      `<line x1="${acBrkCx + 22}" y1="${acBoxWireY}" x2="${acBoxX + acBoxW}" y2="${acBoxWireY}" stroke="${stroke}" stroke-width="1.3"/>`,
     )
 
     if (config.acProtectionBox.spdEnabled) {
       parts.push(
         drawSpdBranch(
           acSpdTapX,
-          acBusY,
+          acBoxWireY,
           [
             config.acProtectionBox.spdTypeLabel || `DPS-CA-CLASSE ${config.acProtectionBox.spdClass}`,
             `In = ${config.acProtectionBox.spdInKa} kA`,
@@ -606,16 +734,15 @@ export function renderSolarUnifilarSvg(config: SolarPvSystemConfig): {
     }
 
     afterAcBoxX = acBoxX + acBoxW
+    afterAcBoxY = acBoxWireY
   }
 
   // 7. AC Cable 2: AC Box -> Consumer Tap
-  parts.push(
-    `<line x1="${afterAcBoxX}" y1="${acBusY}" x2="${tapX}" y2="${acBusY}" stroke="${stroke}" stroke-width="1.3"/>`,
-  )
+  parts.push(drawOrthoWire(afterAcBoxX, afterAcBoxY, tapX, tapBusY, stroke, 1.3))
   parts.push(
     drawHorizontalConductorMarks(
       (afterAcBoxX + tapX) / 2,
-      acBusY,
+      tapBusY,
       resolveAcConductorMarks(config, 'acBoxToTap'),
       formatSolarCableLabel(config.acConductors.acBoxToTap),
       stroke,
@@ -623,15 +750,14 @@ export function renderSolarUnifilarSvg(config: SolarPvSystemConfig): {
   )
 
   // Consumer Load branch
-  const loadY = acBusY + 125
-  parts.push(`<circle cx="${tapX}" cy="${acBusY}" r="2.8" fill="${stroke}"/>`)
+  parts.push(`<circle cx="${tapX}" cy="${tapBusY}" r="2.8" fill="${stroke}"/>`)
   parts.push(
-    `<line x1="${tapX}" y1="${acBusY}" x2="${tapX}" y2="${loadY}" stroke="${stroke}" stroke-width="1.3"/>`,
+    `<line x1="${tapX}" y1="${tapBusY}" x2="${tapX}" y2="${loadY}" stroke="${stroke}" stroke-width="1.3"/>`,
   )
   parts.push(
     drawVerticalConductorMarks(
       tapX,
-      acBusY + 62,
+      (tapBusY + loadY) / 2,
       resolveAcConductorMarks(config, 'tapToConsumer'),
       formatSolarCableLabel(config.acConductors.tapToConsumer),
       'right',
@@ -665,13 +791,11 @@ export function renderSolarUnifilarSvg(config: SolarPvSystemConfig): {
   }
 
   // 8. AC Cable 3: Consumer Tap -> Utility Entry Box
-  parts.push(
-    `<line x1="${tapX}" y1="${acBusY}" x2="${entryX}" y2="${acBusY}" stroke="${stroke}" stroke-width="1.3"/>`,
-  )
+  parts.push(drawOrthoWire(tapX, tapBusY, entryX, entryMeterCy, stroke, 1.3))
   parts.push(
     drawHorizontalConductorMarks(
       (tapX + entryX) / 2,
-      acBusY,
+      tapBusY,
       resolveAcConductorMarks(config, 'tapToEntry'),
       formatSolarCableLabel(config.acConductors.tapToEntry),
       stroke,
@@ -717,7 +841,7 @@ export function renderSolarUnifilarSvg(config: SolarPvSystemConfig): {
 
   // Meter M + Main Breaker inside Utility Entry Box
   const meterCx = entryX + 225
-  const meterCy = acBusY
+  const meterCy = entryMeterCy
   const meterR = 46
   const entryBrkCx = entryX + 124
 
@@ -805,5 +929,5 @@ export function renderSolarUnifilarSvg(config: SolarPvSystemConfig): {
   )
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" font-family="Arial, Helvetica, sans-serif">${parts.join('')}</svg>`
-  return { svg, width, height }
+  return { svg, width, height, hitBoxes }
 }

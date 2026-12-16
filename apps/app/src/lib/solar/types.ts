@@ -70,9 +70,24 @@ export type SolarAcSegmentKey =
   | 'tapToEntry'
   | 'entryInternal'
 
+export type SolarLayoutBlockId =
+  | 'strings'
+  | 'dcBox'
+  | 'inverter'
+  | 'acBox'
+  | 'consumerLoad'
+  | 'utilityEntry'
+
+export interface SolarBlockOffset {
+  dx: number
+  dy: number
+}
+
 export interface SolarPvSystemConfig {
   enabled: boolean
   voltageSystem: EquatorialVoltageSystem
+  /** Optional per-block visual offsets (dx, dy in SVG canvas coordinates) from interactive dragging. */
+  layoutOffsets?: Partial<Record<SolarLayoutBlockId, SolarBlockOffset>>
   strings: SolarPvStringConfig[]
   arrayEarthing: {
     connected: boolean

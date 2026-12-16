@@ -5,7 +5,9 @@ import {
   CheckCircle2,
   Download,
   FileDown,
+  Move,
   Plus,
+  RotateCcw,
   Save,
   Sun,
   Trash2,
@@ -30,6 +32,7 @@ import {
   resolveAcConductorMarks,
   type SolarAcSegmentKey,
   type SolarDcStringProtection,
+  type SolarLayoutBlockId,
   type SolarPvStringConfig,
   type SolarPvSystemConfig,
 } from '@/lib/solar/types'
@@ -94,6 +97,15 @@ export default function SolarUnifilarModal({
   const [showIssuesList, setShowIssuesList] = useState(true)
   const [statusNotice, setStatusNotice] = useState<string | null>(null)
   const [exportingPdf, setExportingPdf] = useState(false)
+  const [snapToGrid, setSnapToGrid] = useState(true)
+  const [hoveredBlockId, setHoveredBlockId] = useState<SolarLayoutBlockId | null>(null)
+  const [dragging, setDragging] = useState<{
+    id: SolarLayoutBlockId
+    startClientX: number
+    startClientY: number
+    startDx: number
+    startDy: number
+  } | null>(null)
   const wasOpenRef = useRef(false)
 
   useEffect(() => {
@@ -267,6 +279,12 @@ export default function SolarUnifilarModal({
   }
 
   const svgPreviewUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(rendered.svg)}`
+  const hasCustomOffsets = Boolean(
+    draft.layoutOffsets &&
+      Object.values(draft.layoutOffsets).some(
+        (off) => off && (Math.abs(off.dx) > 0 || Math.abs(off.dy) > 0),
+      ),
+  )
 
   return createPortal(
     <div className="fixed inset-0 z-[260] flex items-center justify-center bg-black/60 p-3 backdrop-blur-sm">
@@ -1806,6 +1824,34 @@ export default function SolarUnifilarModal({
                 >
                   Ajustar
                 </button>
+                <label className="ml-2 flex cursor-pointer items-center gap-1 rounded border border-gray-200 bg-gray-50 px-2 py-1 text-[11px] font-medium text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200">
+                  <input
+                    type="checkbox"
+                    checked={snapToGrid}
+                    onChange={(e) => setSnapToGrid(e.target.checked)}
+                    className="rounded border-gray-300 text-sky-600 focus:ring-sky-500"
+                  />
+                  Grade 10px
+                </label>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setDraft((prev) => ({
+                      ...prev,
+                      layoutOffsets: undefined,
+                    }))
+                  }
+                  disabled={!hasCustomOffsets}
+                  className="inline-flex items-center gap-1 rounded border border-gray-300 px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-45 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-800"
+                  title="Restaurar posição padrão dos símbolos"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  Resetar posições
+                </button>
+                <span className="hidden items-center gap-1 pl-1 text-[11px] text-gray-500 xl:inline-flex dark:text-gray-400">
+                  <Move className="h-3 w-3" />
+                  Arraste os blocos no diagrama
+                </span>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
@@ -1854,7 +1900,7 @@ export default function SolarUnifilarModal({
             {/* SVG Canvas Viewport */}
             <div className="min-h-0 flex-1 overflow-auto p-4">
               <div
-                className="inline-block rounded-lg border border-gray-200 bg-white shadow-sm"
+                className="relative inline-block rounded-lg border border-gray-200 bg-white shadow-sm"
                 style={{
                   width: Math.round(rendered.width * zoom),
                   height: Math.round(rendered.height * zoom),
@@ -1863,8 +1909,114 @@ export default function SolarUnifilarModal({
                 <img
                   src={svgPreviewUrl}
                   alt="Preview Unifilar Solar Fotovoltaico"
-                  className="h-full w-full select-none object-contain"
+                  className="pointer-events-none h-full w-full select-none object-contain"
                 />
+                <svg
+                  viewBox={`0 0 ${rendered.width} ${rendered.height}`}
+                  className="absolute inset-0 h-full w-full select-none"
+                >
+                  {rendered.hitBoxes.map((box) => {
+                    const active = dragging?.id === box.id
+                    const hovered = hoveredBlockId === box.id
+                    const off = draft.layoutOffsets?.[box.id]
+                    const dx = off?.dx ?? 0
+                    const dy = off?.dy ?? 0
+                    const labelText =
+                      dx !== 0 || dy !== 0
+                        ? `${box.label} (${dx >= 0 ? '+' : ''}${dx}, ${dy >= 0 ? '+' : ''}${dy})`
+                        : box.label
+
+                    return (
+                      <g
+                        key={box.id}
+                        style={{ cursor: active ? 'grabbing' : 'grab' }}
+                        onPointerEnter={() => setHoveredBlockId(box.id)}
+                        onPointerLeave={() =>
+                          setHoveredBlockId((curr) => (curr === box.id ? null : curr))
+                        }
+                        onPointerDown={(event) => {
+                          event.preventDefault()
+                          event.currentTarget.setPointerCapture(event.pointerId)
+                          setDragging({
+                            id: box.id,
+                            startClientX: event.clientX,
+                            startClientY: event.clientY,
+                            startDx: dx,
+                            startDy: dy,
+                          })
+                        }}
+                        onPointerMove={(event) => {
+                          if (!dragging || dragging.id !== box.id) return
+                          const rawDx =
+                            dragging.startDx + (event.clientX - dragging.startClientX) / zoom
+                          const rawDy =
+                            dragging.startDy + (event.clientY - dragging.startClientY) / zoom
+                          const step = snapToGrid ? 10 : 1
+                          const nextDx = Math.round(rawDx / step) * step
+                          const nextDy = Math.round(rawDy / step) * step
+                          setDraft((prev) => ({
+                            ...prev,
+                            layoutOffsets: {
+                              ...(prev.layoutOffsets ?? {}),
+                              [box.id]: { dx: nextDx, dy: nextDy },
+                            },
+                          }))
+                        }}
+                        onPointerUp={(event) => {
+                          if (dragging?.id === box.id) {
+                            if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+                              event.currentTarget.releasePointerCapture(event.pointerId)
+                            }
+                            setDragging(null)
+                          }
+                        }}
+                        onPointerCancel={() => {
+                          if (dragging?.id === box.id) setDragging(null)
+                        }}
+                      >
+                        <rect
+                          x={box.x}
+                          y={box.y}
+                          width={box.width}
+                          height={box.height}
+                          rx={8}
+                          fill={
+                            active
+                              ? 'rgba(14, 165, 233, 0.12)'
+                              : hovered
+                                ? 'rgba(14, 165, 233, 0.06)'
+                                : 'transparent'
+                          }
+                          stroke={active || hovered ? '#0284c7' : 'transparent'}
+                          strokeWidth={active ? 2.5 : 1.8}
+                          strokeDasharray="8 5"
+                          pointerEvents="all"
+                        />
+                        {(active || hovered) && (
+                          <g pointerEvents="none">
+                            <rect
+                              x={box.x + 6}
+                              y={Math.max(4, box.y - 24)}
+                              width={Math.max(120, labelText.length * 7.2 + 16)}
+                              height={22}
+                              rx={4}
+                              fill="#0284c7"
+                            />
+                            <text
+                              x={box.x + 14}
+                              y={Math.max(19, box.y - 9)}
+                              fontSize={12}
+                              fontWeight={600}
+                              fill="#ffffff"
+                            >
+                              {labelText}
+                            </text>
+                          </g>
+                        )}
+                      </g>
+                    )
+                  })}
+                </svg>
               </div>
             </div>
 
