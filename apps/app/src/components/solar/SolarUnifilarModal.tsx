@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
   AlertTriangle,
@@ -94,9 +94,15 @@ export default function SolarUnifilarModal({
   const [showIssuesList, setShowIssuesList] = useState(true)
   const [statusNotice, setStatusNotice] = useState<string | null>(null)
   const [exportingPdf, setExportingPdf] = useState(false)
+  const wasOpenRef = useRef(false)
 
   useEffect(() => {
-    if (!open) return
+    if (!open) {
+      wasOpenRef.current = false
+      return
+    }
+    if (wasOpenRef.current) return
+    wasOpenRef.current = true
     const saved = project?.project.solarPvSystem
     if (saved) {
       setDraft(JSON.parse(JSON.stringify(saved)) as SolarPvSystemConfig)
